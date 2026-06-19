@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"
+        />
+        <meta name="theme-color" content="#0A0A10" />
+        <title>UNCOMMON</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <style>
+            :root {
+                --ac: #ff4d00;
+                --acg: rgba(255, 77, 0, 0.3);
+                --ac2: #ffb800;
+                --ac3: #00e676;
+                --dg: #ff3d57;
+                --inf: #00b0ff;
+                --r: 12px;
+                --rs: 8px;
+                --rl: 18px;
+                --sh: 0 8px 32px rgba(0, 0, 0, 0.35);
+                --shs: 0 2px 8px rgba(0, 0, 0, 0.2);
+                --t: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+                --fd: "Oswald", sans-serif;
+                --fb: "DM Sans", sans-serif;
+                --sw: 252px;
+                --th: 54px;
+            }
+            [data-theme="dark"] {
+                --bg: #0a0a10;
+                --cs: #13131f;
+                --cd: rgba(19, 19, 31, 0.8);
+                --bd: rgba(255, 255, 255, 0.07);
+                --bh: rgba(255, 255, 255, 0.13);
+                --tx: #e4e4f0;
+                --tx2: #9898b4;
+                --tx3: #58586e;
+                --ib: rgba(255, 255, 255, 0.05);
+                --sb: rgba(8, 8, 14, 0.97);
+                --ov: rgba(0, 0, 0, 0.65);
+                --he: rgba(255, 255, 255, 0.04);
+            }
+            [data-theme="light"] {
+                --bg: #f0efe9;
+                --cs: #ffffff;
+                --cd: rgba(255, 255, 255, 0.85);
+                --bd: rgba(0, 0, 0, 0.08);
+                --bh: rgba(0, 0, 0, 0.15);
+                --tx: #18182a;
+                --tx2: #48485e;
+                --tx3: #88889e;
+                --ib: rgba(0, 0, 0, 0.04);
+                --sb: rgba(240, 239, 233, 0.97);
+                --ov: rgba(0, 0, 0, 0.4);
+                --he: rgba(0, 0, 0, 0.04);
+            }
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            html {
+                -webkit-text-size-adjust: 100%;
+                overflow-x: hidden;
+            }
+            body {
+                font-family: var(--fb);
+                background: var(--bg);
+                color: var(--tx);
+                min-height: 100dvh;
+                overflow-x: hidden;
+                transition: background var(--t), color var(--t);
+                line-height: 1.6;
+            }
+            h1,
+            h2,
+            h3,
+            h4 {
+                font-family: var(--fd);
+                letter-spacing: 0.02em;
+                line-height: 1.15;
+                font-weight: 700;
+            }
+            button {
+                cursor: pointer;
+                font-family: var(--fb);
+                border: none;
+                outline: none;
+                background: none;
+            }
+            input,
+            textarea,
+            select {
+                font-family: var(--fb);
+                outline: none;
+            }
+            ::-webkit-scrollbar {
+                width: 4px;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--bd);
+                border-radius: 2px;
+            }
+            ::selection {
+                background: var(--ac);
+                color: #fff;
+            }
+
+            /* AUTH SCREEN */
+            #authscreen {
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                background: var(--bg);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+            #authscreen.h {
+                display: none;
+            }
+            .authbox {
+                width: 100%;
+                max-width: 400px;
+                background: var(--cs);
+                border: 1px solid var(--bd);
+                border-radius: var(--rl);
+                padding: 36px 32px;
+            }
+            .authlogo {
+                font-family: var(--fd);
+                font-size: 28px;
+                font-weight: 700;
+                color: var(--ac);
+                letter-spacing: 0.15em;
+                text-align: center;
+                margin-bottom: 6px;
+                text-shadow: 0 0 30px var(--acg);
+            }
+            .authsub {
+                text-align: center;
+                font-size: 12px;
+                color: var(--tx3);
+                margin-bottom: 28px;
+            }
+            .authtabs {
+                display: flex;
+                gap: 2px;
+                padding: 3px;
+                background: var(--ib);
+                border-radius: var(--rs);
+                margin-bottom: 20px;
+            }
+            .authtab {
+                flex: 1;
+                padding: 7px;
+                border-radius: 6px;
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--tx3);
+                text-align: center;
+                cursor: pointer;
+                transition: all var(--t);
+            }
+            .authtab.a {
+                background: var(--cs);
+                color: var(--ac);
+            }
+            .autherr {
+                background: rgba(255, 61, 87, 0.1);
+                border: 1px solid rgba(255, 61, 87, 0.2);
+                border-radius: var(--rs);
+                padding: 10px 12px;
+                font-size: 12px;
+                color: var(--dg);
+                margin-bottom: 12px;
+                display: none;
+            }
+            .autherr.s {
+                display: block;
+            }
+
+            /* LOADER */
+            #ls {
+                position: fixed;
+                inset: 0;
+                z-index: 8000;
+                background: var(--bg);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                transition: opacity 0.5s, visibility 0.5s;
+            }
+            #ls.h {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+            .ll {
+                font-family: var(--fd);
+                font-size: 36px;
+                font-weight: 700;
+                color: var(--ac);
+                letter-spacing: 0.15em;
+                margin-bottom: 24px;
+                text-shadow: 0 0 40px var(--acg);
+            }
+            .lb {
+                width: 180px;
+                height: 2px;
+                background: var(--ib);
+                border-radius: 2px;
+                overflow: hidden;
+            }
+            .lf {
+                height: 100%;
+                width: 0;
+                background: linear-gradient(90deg, var(--ac), var(--ac2));
+                animation: lfill 1.4s ease forwards;
+            }
+            @keyframes lfill {
+                to {
+                    width: 100%;
+                }
+            }
+
+            /* APP */
+            #app {
+                display: flex;
+                min-height: 100dvh;
+                opacity: 0;
+                transition: opacity 0.5s;
+            }
+            #app.v {
+                opacity: 1;
+            }
+            #sov {
+                position: fixed;
+                inset: 0;
+                background: var(--ov);
+                backdrop-filter: blur(4px);
+                z-index: 149;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity var(--t);
+            }
+            #sov.s {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            /* SIDEBAR */
+            #sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                width: var(--sw);
+                background: var(--sb);
+                backdrop-filter: blur(20px);
+                border-right: 1px solid var(--bd);
+                z-index: 150;
+                display: flex;
+                flex-direction: column;
+                transition: transform var(--t);
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            .sbrand {
+                padding: 20px 16px 14px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-bottom: 1px solid var(--bd);
+                flex-shrink: 0;
+            }
+            .slogo {
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                background: linear-gradient(135deg, var(--ac), #ff7a00);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--fd);
+                font-size: 15px;
+                font-weight: 700;
+                color: #fff;
+                box-shadow: 0 2px 12px var(--acg);
+                flex-shrink: 0;
+            }
+            .sbname {
+                font-family: var(--fd);
+                font-size: 16px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+            }
+            .sgroup {
+                padding: 14px 8px 2px;
+                flex: 1;
+            }
+            .sglabel {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                color: var(--tx3);
+                padding: 0 8px 6px;
+            }
+            .sitem {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 12px;
+                border-radius: var(--rs);
+                color: var(--tx2);
+                font-size: 13px;
+                font-weight: 500;
+                transition: all var(--t);
+                cursor: pointer;
+                position: relative;
+                margin-bottom: 1px;
+                white-space: nowrap;
+            }
+            .sitem i {
+                width: 16px;
+                text-align: center;
+                font-size: 13px;
+                flex-shrink: 0;
+                transition: color var(--t);
+            }
+            .sitem:hover {
+                background: rgba(255, 77, 0, 0.06);
+                color: var(--tx);
+            }
+            .sitem.a {
+                background: rgba(255, 77, 0, 0.11);
+                color: var(--ac);
+            }
+            .sitem.a i {
+                color: var(--ac);
+            }
+            .sitem.a::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 3px;
+                height: 18px;
+                border-radius: 0 3px 3px 0;
+                background: var(--ac);
+            }
+            .sfoot {
+                padding: 8px;
+                border-top: 1px solid var(--bd);
+                flex-shrink: 0;
+            }
+            .suser {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 7px 4px;
+            }
+            .savatar {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--ac), var(--ac2));
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: var(--fd);
+                font-weight: 700;
+                font-size: 12px;
+                color: #fff;
+                flex-shrink: 0;
+            }
+            .sinfo {
+                min-width: 0;
+                flex: 1;
+            }
+            .sname {
+                font-size: 11px;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .slevel {
+                font-size: 10px;
+                color: var(--ac);
+                font-weight: 500;
+            }
+
+            /* TOPBAR */
+            #topbar {
+                position: fixed;
+                top: 0;
+                left: var(--sw);
+                right: 0;
+                height: var(--th);
+                background: var(--sb);
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--bd);
+                z-index: 100;
+                display: none;
+                align-items: center;
+                padding: 0 14px;
+                gap: 10px;
+            }
+            .tbtn {
+                width: 40px;
+                height: 40px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--tx2);
+                font-size: 18px;
+                transition: all var(--t);
+            }
+            .tbtn:hover {
+                background: var(--ib);
+                color: var(--tx);
+            }
+            .tbtitle {
+                font-family: var(--fd);
+                font-size: 15px;
+                font-weight: 600;
+                flex: 1;
+            }
+
+            /* MAIN */
+            #main {
+                margin-left: var(--sw);
+                flex: 1;
+                min-height: 100dvh;
+                padding: 26px 28px 100px;
+                overflow-x: hidden;
+            }
+
+            /* BOTTOM NAV */
+            #bnav {
+                display: none;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--sb);
+                backdrop-filter: blur(20px);
+                border-top: 1px solid var(--bd);
+                z-index: 140;
+                padding: 3px 0 max(3px, env(safe-area-inset-bottom));
+            }
+            .bnavc {
+                display: flex;
+                justify-content: space-around;
+            }
+            .bnitem {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+                padding: 5px 8px;
+                color: var(--tx3);
+                font-size: 9px;
+                font-weight: 500;
+                transition: color var(--t);
+                cursor: pointer;
+            }
+            .bnitem i {
+                font-size: 17px;
+            }
+            .bnitem.a {
+                color: var(--ac);
+            }
+
+            /* CARDS */
+            .card {
+                background: var(--cd);
+                backdrop-filter: blur(16px);
+                border: 1px solid var(--bd);
+                border-radius: var(--r);
+                padding: 20px;
+                transition: border-color var(--t), box-shadow var(--t);
+                position: relative;
+                overflow: hidden;
+                min-width: 0;
+            }
+            .card:hover {
+                border-color: var(--bh);
+            }
+            .card.glow::after {
+                content: "";
+                position: absolute;
+                top: -60%;
+                left: -40%;
+                width: 180%;
+                height: 180%;
+                background: radial-gradient(
+                    circle,
+                    var(--acg) 0%,
+                    transparent 65%
+                );
+                opacity: 0;
+                transition: opacity 0.5s;
+                pointer-events: none;
+            }
+            .card.glow:hover::after {
+                opacity: 0.12;
+            }
+            .cardh {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+                gap: 8px;
+                min-width: 0;
+            }
+            .cardtitle {
+                font-family: var(--fd);
+                font-size: 14px;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 14px;
+                flex-shrink: 0;
+            }
+            .icon-or {
+                background: rgba(255, 77, 0, 0.13);
+                color: var(--ac);
+            }
+            .icon-go {
+                background: rgba(255, 184, 0, 0.13);
+                color: var(--ac2);
+            }
+            .icon-gr {
+                background: rgba(0, 230, 118, 0.13);
+                color: var(--ac3);
+            }
+            .icon-re {
+                background: rgba(255, 61, 87, 0.13);
+                color: var(--dg);
+            }
+            .icon-bl {
+                background: rgba(0, 176, 255, 0.13);
+                color: var(--inf);
+            }
+
+            /* BUTTONS */
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                padding: 9px 18px;
+                border-radius: var(--rs);
+                font-size: 12px;
+                font-weight: 600;
+                transition: all var(--t);
+                white-space: nowrap;
+            }
+            .btn-p {
+                background: linear-gradient(135deg, var(--ac), #ff7500);
+                color: #fff;
+                box-shadow: 0 3px 14px var(--acg);
+            }
+            .btn-p:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 5px 20px var(--acg);
+            }
+            .btn-s {
+                background: var(--ib);
+                color: var(--tx);
+                border: 1px solid var(--bd);
+            }
+            .btn-s:hover {
+                border-color: var(--bh);
+            }
+            .btn-d {
+                background: rgba(255, 61, 87, 0.12);
+                color: var(--dg);
+            }
+            .btn-d:hover {
+                background: rgba(255, 61, 87, 0.22);
+            }
+            .btn-g {
+                background: transparent;
+                color: var(--tx2);
+            }
+            .btn-g:hover {
+                background: var(--ib);
+                color: var(--tx);
+            }
+            .btn-sm {
+                padding: 5px 10px;
+                font-size: 11px;
+                border-radius: 6px;
+            }
+            .btn-lg {
+                padding: 13px 26px;
+                font-size: 14px;
+                border-radius: 10px;
+            }
+            .btn-ic {
+                width: 34px;
+                height: 34px;
+                padding: 0;
+                border-radius: var(--rs);
+            }
+            .btn-fw {
+                width: 100%;
+            }
+
+            /* FORMS */
+            .fg {
+                margin-bottom: 12px;
+            }
+            .fl {
+                display: block;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--tx3);
+                margin-bottom: 5px;
+            }
+            .fi,
+            .fta,
+            .fse {
+                width: 100%;
+                padding: 9px 12px;
+                background: var(--ib);
+                border: 1px solid var(--bd);
+                border-radius: var(--rs);
+                color: var(--tx);
+                font-size: 13px;
+                transition: all var(--t);
+            }
+            .fi:focus,
+            .fta:focus,
+            .fse:focus {
+                border-color: var(--ac);
+                box-shadow: 0 0 0 3px var(--acg);
+            }
+            .fta {
+                min-height: 72px;
+                resize: vertical;
+            }
+            .fse {
+                cursor: pointer;
+                appearance: none;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2358586e' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+                background-repeat: no-repeat;
+                background-position: right 11px center;
+                padding-right: 28px;
+            }
+            .fse option {
+                background: var(--cs);
+                color: var(--tx);
+            }
+            .fr2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .fstep {
+                display: none;
+            }
+            .fstep.a {
+                display: block;
+            }
+            .fstep-indicator {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 16px;
+                align-items: center;
+            }
+            .fstep-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--bd);
+                transition: all var(--t);
+            }
+            .fstep-dot.a {
+                background: var(--ac);
+                width: 20px;
+                border-radius: 3px;
+            }
+            .fstep-label {
+                font-size: 11px;
+                color: var(--tx3);
+                font-weight: 600;
+                margin-left: 4px;
+            }
+
+            /* TAGS */
+            .tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                padding: 2px 8px;
+                border-radius: 20px;
+                font-size: 10px;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            .tag-or {
+                background: rgba(255, 77, 0, 0.13);
+                color: var(--ac);
+            }
+            .tag-go {
+                background: rgba(255, 184, 0, 0.13);
+                color: var(--ac2);
+            }
+            .tag-gr {
+                background: rgba(0, 230, 118, 0.13);
+                color: var(--ac3);
+            }
+            .tag-re {
+                background: rgba(255, 61, 87, 0.13);
+                color: var(--dg);
+            }
+            .tag-bl {
+                background: rgba(0, 176, 255, 0.13);
+                color: var(--inf);
+            }
+            .tag-muted {
+                background: var(--ib);
+                color: var(--tx3);
+            }
+            .lvbadge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 3px 11px;
+                border-radius: 20px;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+            }
+            .lv1 {
+                background: rgba(160, 160, 180, 0.1);
+                color: var(--tx3);
+            }
+            .lv2 {
+                background: rgba(0, 176, 255, 0.1);
+                color: var(--inf);
+            }
+            .lv3 {
+                background: rgba(0, 230, 118, 0.1);
+                color: var(--ac3);
+            }
+            .lv4 {
+                background: rgba(255, 184, 0, 0.1);
+                color: var(--ac2);
+            }
+            .lv5 {
+                background: rgba(255, 77, 0, 0.1);
+                color: var(--ac);
+                box-shadow: 0 0 16px var(--acg);
+            }
+
+            /* PROGRESS */
+            .pbar {
+                height: 4px;
+                background: var(--ib);
+                border-radius: 2px;
+                overflow: hidden;
+            }
+            .pbarfill {
+                height: 100%;
+                border-radius: 2px;
+                transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .pf-or {
+                background: linear-gradient(90deg, var(--ac), #ff7500);
+            }
+            .pf-gr {
+                background: linear-gradient(90deg, #00c853, var(--ac3));
+            }
+            .pf-go {
+                background: linear-gradient(90deg, #ff8f00, var(--ac2));
+            }
+            .pbar-lg {
+                height: 8px;
+                border-radius: 4px;
+            }
+
+            /* BIG STAT */
+            .bignum {
+                font-family: var(--fd);
+                font-size: 28px;
+                font-weight: 700;
+                line-height: 1;
+            }
+            .biglabel {
+                font-size: 10px;
+                color: var(--tx3);
+                margin-top: 3px;
+                font-weight: 500;
+            }
+
+            /* MODAL */
+            .mov {
+                position: fixed;
+                inset: 0;
+                background: var(--ov);
+                backdrop-filter: blur(10px);
+                z-index: 200;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s;
+                padding: 14px;
+            }
+            .mov.s {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .modal {
+                background: var(--cs);
+                border: 1px solid var(--bd);
+                border-radius: var(--rl);
+                width: 100%;
+                max-width: 500px;
+                max-height: 88vh;
+                overflow-y: auto;
+                transform: translateY(16px) scale(0.97);
+                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .mov.s .modal {
+                transform: none;
+            }
+            .modalh {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 18px 20px 0;
+            }
+            .modalh h3 {
+                font-family: var(--fd);
+                font-size: 18px;
+                font-weight: 700;
+            }
+            .modalx {
+                width: 30px;
+                height: 30px;
+                border-radius: 7px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--ib);
+                color: var(--tx3);
+                cursor: pointer;
+                transition: all var(--t);
+            }
+            .modalx:hover {
+                background: rgba(255, 61, 87, 0.13);
+                color: var(--dg);
+            }
+            .modalbody {
+                padding: 18px 20px;
+            }
+            .modalfoot {
+                padding: 0 20px 18px;
+                display: flex;
+                gap: 7px;
+                justify-content: flex-end;
+            }
+
+            /* TOAST */
+            #tc {
+                position: fixed;
+                top: 14px;
+                right: 14px;
+                z-index: 300;
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+                max-width: calc(100vw - 28px);
+            }
+            .toast {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 10px 14px;
+                background: var(--cs);
+                border: 1px solid var(--bd);
+                border-radius: var(--rs);
+                box-shadow: var(--sh);
+                font-size: 12px;
+                font-weight: 500;
+                transform: translateX(110%);
+                transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .toast.s {
+                transform: none;
+            }
+            .toast i {
+                font-size: 14px;
+                flex-shrink: 0;
+            }
+            .toast.success i {
+                color: var(--ac3);
+            }
+            .toast.error i {
+                color: var(--dg);
+            }
+            .toast.info i {
+                color: var(--inf);
+            }
+            .toast.warning i {
+                color: var(--ac2);
+            }
+
+            /* HEATMAP */
+            .hmap {
+                display: flex;
+                gap: 2px;
+                flex-wrap: wrap;
+            }
+            .hcell {
+                width: 12px;
+                height: 12px;
+                border-radius: 2px;
+                background: var(--he);
+                transition: transform var(--t);
+                cursor: default;
+                flex-shrink: 0;
+            }
+            .hcell:hover {
+                transform: scale(1.5);
+                z-index: 1;
+            }
+            .hcell.h1 {
+                background: rgba(255, 77, 0, 0.18);
+            }
+            .hcell.h2 {
+                background: rgba(255, 77, 0, 0.38);
+            }
+            .hcell.h3 {
+                background: rgba(255, 77, 0, 0.62);
+            }
+            .hcell.h4 {
+                background: var(--ac);
+            }
+
+            /* MISSION BANNER */
+            .mission {
+                background: linear-gradient(
+                    135deg,
+                    rgba(255, 77, 0, 0.09),
+                    rgba(255, 122, 0, 0.04)
+                );
+                border: 1px solid rgba(255, 77, 0, 0.18);
+                border-radius: var(--rl);
+                padding: 20px 24px;
+                margin-bottom: 20px;
+                position: relative;
+                overflow: hidden;
+            }
+            .mission::before {
+                content: "";
+                position: absolute;
+                top: -40%;
+                right: -10%;
+                width: 240px;
+                height: 240px;
+                background: radial-gradient(
+                    circle,
+                    rgba(255, 77, 0, 0.07),
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .mission .eyebrow {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: var(--ac);
+                margin-bottom: 6px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+            .mission .mtext {
+                font-family: var(--fd);
+                font-size: 20px;
+                font-weight: 700;
+                line-height: 1.25;
+            }
+            .mission .msub {
+                font-size: 11px;
+                color: var(--tx2);
+                margin-top: 6px;
+            }
+
+            /* TABS */
+            .tabs {
+                display: flex;
+                gap: 2px;
+                padding: 3px;
+                background: var(--ib);
+                border-radius: var(--rs);
+                margin-bottom: 20px;
+                overflow-x: auto;
+            }
+            .tabs::-webkit-scrollbar {
+                display: none;
+            }
+            .tab {
+                padding: 7px 13px;
+                border-radius: 6px;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--tx3);
+                transition: all var(--t);
+                cursor: pointer;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .tab:hover {
+                color: var(--tx);
+            }
+            .tab.a {
+                background: var(--cs);
+                color: var(--ac);
+                box-shadow: var(--shs);
+            }
+
+            /* EMPTY */
+            .empty {
+                text-align: center;
+                padding: 36px 16px;
+                color: var(--tx3);
+            }
+            .empty i {
+                font-size: 32px;
+                margin-bottom: 10px;
+                opacity: 0.2;
+                display: block;
+            }
+            .empty p {
+                font-size: 12px;
+            }
+
+            /* TOGGLE */
+            .toggle {
+                position: relative;
+                width: 42px;
+                height: 22px;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+            .toggle input {
+                display: none;
+            }
+            .toggletrack {
+                position: absolute;
+                inset: 0;
+                background: var(--ib);
+                border-radius: 11px;
+                border: 1px solid var(--bd);
+                transition: all var(--t);
+            }
+            .toggletrack::before {
+                content: "";
+                position: absolute;
+                left: 2px;
+                top: 2px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: var(--tx3);
+                transition: all var(--t);
+            }
+            .toggle input:checked + .toggletrack {
+                background: var(--ac);
+                border-color: var(--ac);
+            }
+            .toggle input:checked + .toggletrack::before {
+                transform: translateX(20px);
+                background: #fff;
+            }
+
+            /* GAUGE */
+            .gauge {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .gauge svg {
+                transform: rotate(-90deg);
+            }
+            .gtrack {
+                fill: none;
+                stroke: var(--ib);
+                stroke-width: 7;
+            }
+            .gfill {
+                fill: none;
+                stroke-width: 7;
+                stroke-linecap: round;
+                transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .gtext {
+                position: absolute;
+                font-family: var(--fd);
+                font-weight: 700;
+                text-align: center;
+            }
+
+            /* CONFETTI */
+            #confetti {
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 400;
+                overflow: hidden;
+            }
+            .cpiece {
+                position: absolute;
+                top: -10px;
+                border-radius: 2px;
+                animation: cfall 2.8s ease-in forwards;
+            }
+            @keyframes cfall {
+                0% {
+                    transform: translateY(-10px) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(680deg);
+                    opacity: 0;
+                }
+            }
+
+            /* DEADLINE */
+            .ddl-ok {
+                color: var(--ac3);
+            }
+            .ddl-soon {
+                color: var(--ac2);
+            }
+            .ddl-late {
+                color: var(--dg);
+                font-weight: 700;
+            }
+
+            /* SPINNER */
+            .spin {
+                display: inline-block;
+                width: 16px;
+                height: 16px;
+                border: 2px solid var(--bd);
+                border-top-color: var(--ac);
+                border-radius: 50%;
+                animation: spin 0.7s linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            /* GRIDS */
+            .grid-stats {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+            .g2 {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+
+            /* UTILS */
+            .mb4 {
+                margin-bottom: 4px;
+            }
+            .mb8 {
+                margin-bottom: 8px;
+            }
+            .mb12 {
+                margin-bottom: 12px;
+            }
+            .mb16 {
+                margin-bottom: 16px;
+            }
+            .mb20 {
+                margin-bottom: 20px;
+            }
+            .mt4 {
+                margin-top: 4px;
+            }
+            .mt8 {
+                margin-top: 8px;
+            }
+            .mt12 {
+                margin-top: 12px;
+            }
+            .flex {
+                display: flex;
+            }
+            .aic {
+                align-items: center;
+            }
+            .jcsb {
+                justify-content: space-between;
+            }
+            .g6 {
+                gap: 6px;
+            }
+            .g8 {
+                gap: 8px;
+            }
+            .g10 {
+                gap: 10px;
+            }
+            .tc {
+                text-align: center;
+            }
+            .tor {
+                color: var(--ac);
+            }
+            .tmuted {
+                color: var(--tx3);
+            }
+            .tsm {
+                font-size: 12px;
+            }
+            .txs {
+                font-size: 10px;
+            }
+            .fw7 {
+                font-weight: 700;
+            }
+
+            /* ANIMATIONS */
+            @keyframes fadeup {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .f0 {
+                animation: fadeup 0.35s ease both;
+            }
+            .f1 {
+                animation: fadeup 0.35s 0.05s ease both;
+            }
+            .f2 {
+                animation: fadeup 0.35s 0.1s ease both;
+            }
+            .f3 {
+                animation: fadeup 0.35s 0.15s ease both;
+            }
+            .f4 {
+                animation: fadeup 0.35s 0.2s ease both;
+            }
+
+            /* RESPONSIVE */
+            @media (max-width: 1024px) {
+                .g2 {
+                    grid-template-columns: 1fr;
+                }
+            }
+            @media (max-width: 768px) {
+                #sidebar {
+                    transform: translateX(-100%);
+                }
+                #sidebar.open {
+                    transform: translateX(0);
+                }
+                #main {
+                    margin-left: 0;
+                    padding: 62px 12px 82px;
+                }
+                #topbar {
+                    display: flex;
+                    left: 0;
+                }
+                #bnav {
+                    display: block;
+                }
+                .grid-stats {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .bignum {
+                    font-size: 22px;
+                }
+                .fr2 {
+                    grid-template-columns: 1fr;
+                }
+                .card {
+                    padding: 14px;
+                }
+                .mission {
+                    padding: 16px 18px;
+                }
+                .mission .mtext {
+                    font-size: 17px;
+                }
+                .authbox {
+                    padding: 28px 20px;
+                }
+            }
+            @media (max-width: 380px) {
+                .grid-stats {
+                    grid-template-columns: 1fr 1fr;
+                    gap: 8px;
+                }
+                .bignum {
+                    font-size: 18px;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                * {
+                    animation-duration: 0.01ms !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- AUTH -->
+        <div id="authscreen">
+            <div class="authbox">
+                <div class="authlogo">UNCOMMON</div>
+                <div class="authsub">Discipline. Progression. Résultats.</div>
+                <div class="authtabs">
+                    <div
+                        class="authtab a"
+                        id="tab-login"
+                        onclick="switchAuth('login')"
+                    >
+                        Connexion
+                    </div>
+                    <div
+                        class="authtab"
+                        id="tab-signup"
+                        onclick="switchAuth('signup')"
+                    >
+                        Inscription
+                    </div>
+                </div>
+                <div class="autherr" id="autherr"></div>
+                <div id="authform-login">
+                    <div class="fg">
+                        <label class="fl">Email</label
+                        ><input
+                            type="email"
+                            class="fi"
+                            id="login-email"
+                            placeholder="ton@email.com"
+                        />
+                    </div>
+                    <div class="fg">
+                        <label class="fl">Mot de passe</label
+                        ><input
+                            type="password"
+                            class="fi"
+                            id="login-pwd"
+                            placeholder="••••••••"
+                        />
+                    </div>
+                    <button
+                        class="btn btn-p btn-fw"
+                        onclick="doLogin()"
+                        id="btn-login"
+                    >
+                        Se connecter
+                    </button>
+                </div>
+                <div id="authform-signup" style="display: none">
+                    <div class="fr2">
+                        <div class="fg">
+                            <label class="fl">Prénom *</label
+                            ><input
+                                type="text"
+                                class="fi"
+                                id="signup-fn"
+                                placeholder="Mohamed"
+                            />
+                        </div>
+                        <div class="fg">
+                            <label class="fl">Nom</label
+                            ><input
+                                type="text"
+                                class="fi"
+                                id="signup-ln"
+                                placeholder="Ali"
+                            />
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label class="fl">Email *</label
+                        ><input
+                            type="email"
+                            class="fi"
+                            id="signup-email"
+                            placeholder="ton@email.com"
+                        />
+                    </div>
+                    <div class="fg">
+                        <label class="fl">Mot de passe *</label
+                        ><input
+                            type="password"
+                            class="fi"
+                            id="signup-pwd"
+                            placeholder="Min. 6 caractères"
+                        />
+                    </div>
+                    <button
+                        class="btn btn-p btn-fw"
+                        onclick="doSignup()"
+                        id="btn-signup"
+                    >
+                        Créer mon compte
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOADER -->
+        <div id="ls">
+            <div class="ll">UNCOMMON</div>
+            <div class="lb"><div class="lf"></div></div>
+        </div>
+
+        <!-- APP -->
+        <div id="app">
+            <div id="sov"></div>
+            <nav id="sidebar">
+                <div class="sbrand">
+                    <div class="slogo">U</div>
+                    <div class="sbname">UNCOMMON</div>
+                </div>
+                <div class="sgroup">
+                    <div class="sglabel">Principal</div>
+                    <div class="sitem a" data-p="dashboard">
+                        <i class="fas fa-th-large"></i><span>Dashboard</span>
+                    </div>
+                    <div class="sitem" data-p="objectives">
+                        <i class="fas fa-bullseye"></i><span>Objectifs</span>
+                    </div>
+                    <div class="sitem" data-p="defis">
+                        <i class="fas fa-fire"></i><span>Défis</span>
+                    </div>
+                    <div class="sitem" data-p="cookiejar">
+                        <i class="fas fa-trophy"></i><span>Cookie Jar</span>
+                    </div>
+                    <div class="sglabel" style="margin-top: 10px">Analyse</div>
+                    <div class="sitem" data-p="mirror">
+                        <i class="fas fa-eye"></i><span>Mirror Hebdo</span>
+                    </div>
+                    <div class="sitem" data-p="reports">
+                        <i class="fas fa-file-lines"></i><span>Analyse</span>
+                    </div>
+                    <div class="sglabel" style="margin-top: 10px">
+                        Progression
+                    </div>
+                    <div class="sitem" data-p="stats">
+                        <i class="fas fa-chart-line"></i
+                        ><span>Stats & Score</span>
+                    </div>
+                </div>
+                <div class="sfoot">
+                    <div class="sitem" data-p="settings">
+                        <i class="fas fa-gear"></i><span>Paramètres</span>
+                    </div>
+                    <div class="sitem" id="btn-logout">
+                        <i class="fas fa-right-from-bracket"></i
+                        ><span>Déconnexion</span>
+                    </div>
+                    <div class="suser" id="suser"></div>
+                </div>
+            </nav>
+            <header id="topbar">
+                <button class="tbtn" id="hbg">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="tbtitle" id="tbtitle">Dashboard</span>
+            </header>
+            <main id="main"></main>
+            <nav id="bnav">
+                <div class="bnavc">
+                    <div class="bnitem a" data-p="dashboard">
+                        <i class="fas fa-th-large"></i><span>Board</span>
+                    </div>
+                    <div class="bnitem" data-p="objectives">
+                        <i class="fas fa-bullseye"></i><span>Objectifs</span>
+                    </div>
+                    <div class="bnitem" data-p="defis">
+                        <i class="fas fa-fire"></i><span>Défis</span>
+                    </div>
+                    <div class="bnitem" data-p="cookiejar">
+                        <i class="fas fa-trophy"></i><span>Cookies</span>
+                    </div>
+                    <div class="bnitem" data-p="stats">
+                        <i class="fas fa-chart-line"></i><span>Stats</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <div id="tc"></div>
+        <div class="mov" id="mov"><div class="modal" id="modal"></div></div>
+        <div id="confetti"></div>
+
+        <script>
+            /* ══════════════════════════════════════════
+   SUPABASE INIT
+══════════════════════════════════════════ */
+            const SUPA_URL = "https://guwyxhbpykrjfsgpnffe.supabase.co";
+            const SUPA_KEY = "sb_publishable_9wqXO1xf-hjDuH0li-Y72g_1YixHReW";
+            const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+            /* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+            const uid = () =>
+                crypto.randomUUID
+                    ? crypto.randomUUID()
+                    : Date.now().toString(36) +
+                      Math.random().toString(36).slice(2);
+            const today = () => new Date().toISOString().slice(0, 10);
+            const fmt = (d) =>
+                d
+                    ? new Date(d + "T00:00:00").toLocaleDateString("fr-FR", {
+                          day: "numeric",
+                          month: "short",
+                      })
+                    : "";
+            const fmtl = (d) =>
+                d
+                    ? new Date(d + "T00:00:00").toLocaleDateString("fr-FR", {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                      })
+                    : "";
+            const esc = (s) =>
+                s
+                    ? s.replace(
+                          /[&<>"']/g,
+                          (c) =>
+                              ({
+                                  "&": "&amp;",
+                                  "<": "&lt;",
+                                  ">": "&gt;",
+                                  '"': "&quot;",
+                                  "'": "&#39;",
+                              }[c])
+                      )
+                    : "";
+            const daysLeft = (d) => {
+                if (!d) return null;
+                return Math.floor(
+                    (new Date(d + " 00:00:00") -
+                        new Date(today() + " 00:00:00")) /
+                        86400000
+                );
+            };
+            const daysSince = (d) => {
+                if (!d) return 0;
+                return Math.max(
+                    0,
+                    Math.floor(
+                        (new Date(today() + " 00:00:00") -
+                            new Date(d + " 00:00:00")) /
+                            86400000
+                    )
+                );
+            };
+
+            /* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+            let CU = null; // current user
+            let CS = {
+                // current settings
+                first_name: "",
+                last_name: "",
+                job: "",
+                theme: "dark",
+                sound: false,
+                mirror_goal: "",
+                mirror_prio: ["", "", ""],
+                mirror_engage: ["", "", ""],
+                one_thing_date: "",
+                one_thing_txt: "",
+                total_score: 0,
+                created_at: today(),
+            };
+
+            /* ══════════════════════════════════════════
+   LEVELS
+══════════════════════════════════════════ */
+            const LEVELS = [
+                {
+                    n: 1,
+                    name: "Débutant",
+                    icon: "fa-seedling",
+                    min: 0,
+                    next: 250,
+                },
+                {
+                    n: 2,
+                    name: "Régulier",
+                    icon: "fa-bolt",
+                    min: 250,
+                    next: 800,
+                },
+                {
+                    n: 3,
+                    name: "Discipliné",
+                    icon: "fa-shield",
+                    min: 800,
+                    next: 2000,
+                },
+                { n: 4, name: "Elite", icon: "fa-gem", min: 2000, next: 5000 },
+                {
+                    n: 5,
+                    name: "Uncommon",
+                    icon: "fa-crown",
+                    min: 5000,
+                    next: null,
+                },
+            ];
+            function lvl(s) {
+                for (let i = LEVELS.length - 1; i >= 0; i--) {
+                    if (s >= LEVELS[i].min) {
+                        const l = { ...LEVELS[i] };
+                        l.progress = l.next
+                            ? Math.min(1, (s - l.min) / (l.next - l.min))
+                            : 1;
+                        return l;
+                    }
+                }
+                return { ...LEVELS[0], progress: Math.min(1, s / 250) };
+            }
+
+            /* ══════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════ */
+            function switchAuth(tab) {
+                $("#authform-login").style.display =
+                    tab === "login" ? "" : "none";
+                $("#authform-signup").style.display =
+                    tab === "signup" ? "" : "none";
+                $("#tab-login").classList.toggle("a", tab === "login");
+                $("#tab-signup").classList.toggle("a", tab === "signup");
+                hideAuthErr();
+            }
+            function showAuthErr(msg) {
+                const e = $("#autherr");
+                e.textContent = msg;
+                e.classList.add("s");
+            }
+            function hideAuthErr() {
+                $("#autherr").classList.remove("s");
+            }
+
+            async function doLogin() {
+                const email = $("#login-email").value.trim();
+                const pwd = $("#login-pwd").value;
+                if (!email || !pwd) {
+                    showAuthErr("Remplis tous les champs.");
+                    return;
+                }
+                const btn = $("#btn-login");
+                btn.innerHTML = '<span class="spin"></span> Connexion...';
+                btn.disabled = true;
+                const { error } = await sb.auth.signInWithPassword({
+                    email,
+                    password: pwd,
+                });
+                if (error) {
+                    showAuthErr("Email ou mot de passe incorrect.");
+                    btn.innerHTML = "Se connecter";
+                    btn.disabled = false;
+                }
+            }
+
+            async function doSignup() {
+                const fn = $("#signup-fn").value.trim();
+                const email = $("#signup-email").value.trim();
+                const pwd = $("#signup-pwd").value;
+                if (!fn || !email || !pwd) {
+                    showAuthErr("Prénom, email et mot de passe requis.");
+                    return;
+                }
+                if (pwd.length < 6) {
+                    showAuthErr(
+                        "Le mot de passe doit faire au moins 6 caractères."
+                    );
+                    return;
+                }
+                const btn = $("#btn-signup");
+                btn.innerHTML = '<span class="spin"></span> Création...';
+                btn.disabled = true;
+                const { data, error } = await sb.auth.signUp({
+                    email,
+                    password: pwd,
+                });
+                if (error) {
+                    showAuthErr(error.message);
+                    btn.innerHTML = "Créer mon compte";
+                    btn.disabled = false;
+                    return;
+                }
+                // Créer les settings
+                if (data.user) {
+                    await sb.from("user_settings").insert({
+                        user_id: data.user.id,
+                        first_name: fn,
+                        last_name: $("#signup-ln").value.trim(),
+                        created_at: today(),
+                    });
+                }
+            }
+
+            /* ══════════════════════════════════════════
+   SESSION
+══════════════════════════════════════════ */
+            sb.auth.onAuthStateChange(async (event, session) => {
+                if (session?.user) {
+                    CU = session.user;
+                    await loadSettings();
+                    showApp();
+                } else {
+                    CU = null;
+                    showAuthScreen();
+                }
+            });
+
+            async function loadSettings() {
+                const { data } = await sb
+                    .from("user_settings")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .single();
+                if (data) {
+                    CS = { ...CS, ...data };
+                    if (typeof CS.mirror_prio === "string")
+                        CS.mirror_prio = JSON.parse(CS.mirror_prio);
+                    if (typeof CS.mirror_engage === "string")
+                        CS.mirror_engage = JSON.parse(CS.mirror_engage);
+                } else {
+                    // Créer settings si inexistants
+                    await sb
+                        .from("user_settings")
+                        .insert({ user_id: CU.id, created_at: today() });
+                }
+            }
+
+            async function saveSettings(updates) {
+                CS = { ...CS, ...updates };
+                await sb
+                    .from("user_settings")
+                    .update(updates)
+                    .eq("user_id", CU.id);
+            }
+
+            function showApp() {
+                $("#authscreen").classList.add("h");
+                $("#ls").classList.add("h");
+                $("#app").classList.add("v");
+                document.documentElement.setAttribute(
+                    "data-theme",
+                    CS.theme || "dark"
+                );
+                nav(CS.current_page || "dashboard");
+                updateUser();
+            }
+
+            function showAuthScreen() {
+                $("#authscreen").classList.remove("h");
+                $("#app").classList.remove("v");
+            }
+
+            $("#btn-logout").addEventListener("click", async () => {
+                await sb.auth.signOut();
+                toast("Déconnecté", "info");
+            });
+
+            /* ══════════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════════ */
+            function toast(msg, type = "info") {
+                const icons = {
+                    success: "fa-check-circle",
+                    error: "fa-exclamation-circle",
+                    info: "fa-info-circle",
+                    warning: "fa-exclamation-triangle",
+                };
+                const el = document.createElement("div");
+                el.className = `toast ${type}`;
+                el.innerHTML = `<i class="fas ${
+                    icons[type] || icons.info
+                }"></i><span>${msg}</span>`;
+                $("#tc").appendChild(el);
+                requestAnimationFrame(() => el.classList.add("s"));
+                setTimeout(() => {
+                    el.classList.remove("s");
+                    setTimeout(() => el.remove(), 350);
+                }, 2800);
+            }
+            function modal(title, body, foot = "") {
+                const m = $("#modal");
+                m.innerHTML = `<div class="modalh"><h3>${title}</h3><button class="modalx" onclick="closeM()"><i class="fas fa-xmark"></i></button></div><div class="modalbody">${body}</div>${
+                    foot ? `<div class="modalfoot">${foot}</div>` : ""
+                }`;
+                $("#mov").classList.add("s");
+                setTimeout(() => {
+                    const f = m.querySelector("input,textarea,select");
+                    if (f) f.focus();
+                }, 60);
+            }
+            function closeM() {
+                $("#mov").classList.remove("s");
+            }
+            $("#mov").addEventListener("click", (e) => {
+                if (e.target === e.currentTarget) closeM();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeM();
+            });
+            function confirmDel(msg, cb) {
+                modal(
+                    "Confirmer",
+                    `<p class="tsm tmuted mb12">${msg}</p>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-d" onclick="closeM();(${cb})()">Supprimer</button>`
+                );
+            }
+            function confetti() {
+                const c = $("#confetti"),
+                    cols = [
+                        "#FF4D00",
+                        "#FFB800",
+                        "#00E676",
+                        "#00B0FF",
+                        "#FF3D57",
+                    ];
+                for (let i = 0; i < 55; i++) {
+                    const p = document.createElement("div");
+                    p.className = "cpiece";
+                    p.style.cssText = `left:${
+                        Math.random() * 100
+                    }%;background:${cols[i % 5]};animation-delay:${
+                        Math.random() * 0.4
+                    }s;animation-duration:${2 + Math.random() * 1.5}s;width:${
+                        5 + Math.random() * 5
+                    }px;height:${5 + Math.random() * 5}px`;
+                    c.appendChild(p);
+                    setTimeout(() => p.remove(), 4000);
+                }
+            }
+
+            /* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+            const PAGE_TITLES = {
+                dashboard: "Dashboard",
+                objectives: "Objectifs",
+                defis: "Défis",
+                cookiejar: "Cookie Jar",
+                mirror: "Mirror Hebdo",
+                reports: "Analyse",
+                stats: "Stats & Score",
+                settings: "Paramètres",
+            };
+
+            function openSB() {
+                $("#sidebar").classList.add("open");
+                $("#sov").classList.add("s");
+            }
+            function closeSB() {
+                $("#sidebar").classList.remove("open");
+                $("#sov").classList.remove("s");
+            }
+            $("#sov").addEventListener("click", closeSB);
+            $("#hbg").addEventListener("click", openSB);
+            document.addEventListener("click", (e) => {
+                const item = e.target.closest(".sitem,.bnitem");
+                if (item?.dataset.p) nav(item.dataset.p);
+            });
+
+            function nav(pg) {
+                $$(".sitem,.bnitem").forEach((el) =>
+                    el.classList.toggle("a", el.dataset.p === pg)
+                );
+                closeSB();
+                $("#tbtitle").textContent = PAGE_TITLES[pg] || "Uncommon";
+                window.scrollTo(0, 0);
+                renderPage(pg);
+            }
+
+            function updateUser() {
+                const l = lvl(CS.total_score || 0);
+                const n =
+                    [CS.first_name, CS.last_name].filter(Boolean).join(" ") ||
+                    "Guerrier";
+                const ds = daysSince(CS.created_at);
+                $(
+                    "#suser"
+                ).innerHTML = `<div class="savatar">${n[0].toUpperCase()}</div><div class="sinfo"><div class="sname">${esc(
+                    n
+                )}</div><div class="slevel">Niv.${
+                    l.n
+                } · Jour ${ds}</div></div>`;
+            }
+
+            function sTab(g, id) {
+                $$(`.tabs[data-tg="${g}"] .tab`).forEach((t) => {
+                    t.classList.toggle("a", t.dataset.tab === id);
+                    const p = $(`#tp-${t.dataset.tab}`);
+                    if (p)
+                        p.style.display =
+                            t.dataset.tab === id ? "block" : "none";
+                });
+            }
+
+            /* ══════════════════════════════════════════
+   ROUTER
+══════════════════════════════════════════ */
+            async function renderPage(pg) {
+                $(
+                    "#main"
+                ).innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:200px"><span class="spin" style="width:32px;height:32px;border-width:3px"></span></div>`;
+                const pages = {
+                    dashboard: pgDash,
+                    objectives: pgObj,
+                    defis: pgDefis,
+                    cookiejar: pgCJ,
+                    mirror: pgMirror,
+                    reports: pgReports,
+                    stats: pgStats,
+                    settings: pgSettings,
+                };
+                if (pages[pg]) await pages[pg]();
+            }
+
+            /* ══════════════════════════════════════════
+   SCORE HELPERS
+══════════════════════════════════════════ */
+            async function addPts(n, cat) {
+                const k = today();
+                // Upsert daily score
+                const { data: existing } = await sb
+                    .from("daily_scores")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .eq("score_date", k)
+                    .single();
+                if (existing) {
+                    const upd = { score: existing.score + n };
+                    upd[`pts_${cat}`] = (existing[`pts_${cat}`] || 0) + 1;
+                    await sb
+                        .from("daily_scores")
+                        .update(upd)
+                        .eq("id", existing.id);
+                } else {
+                    const row = { user_id: CU.id, score_date: k, score: n };
+                    row[`pts_${cat}`] = 1;
+                    await sb.from("daily_scores").insert(row);
+                }
+                // Update total
+                const newTotal = (CS.total_score || 0) + n;
+                await saveSettings({ total_score: newTotal });
+                updateUser();
+            }
+
+            async function getTodayScore() {
+                const { data } = await sb
+                    .from("daily_scores")
+                    .select("score")
+                    .eq("user_id", CU.id)
+                    .eq("score_date", today())
+                    .single();
+                return data?.score || 0;
+            }
+
+            async function getPeriodScore(days) {
+                const from = new Date();
+                from.setDate(from.getDate() - days);
+                const { data } = await sb
+                    .from("daily_scores")
+                    .select("score")
+                    .eq("user_id", CU.id)
+                    .gte("score_date", from.toISOString().slice(0, 10));
+                return data ? data.reduce((a, b) => a + (b.score || 0), 0) : 0;
+            }
+
+            async function getStreak() {
+                const { data } = await sb
+                    .from("daily_scores")
+                    .select("score_date,score")
+                    .eq("user_id", CU.id)
+                    .order("score_date", { ascending: false })
+                    .limit(60);
+                if (!data || !data.length) return 0;
+                let st = 0,
+                    d = new Date(today());
+                const ts =
+                    data.find((x) => x.score_date === today())?.score || 0;
+                if (ts === 0) d.setDate(d.getDate() - 1);
+                for (let i = 0; i < 60; i++) {
+                    const k = d.toISOString().slice(0, 10);
+                    const row = data.find((x) => x.score_date === k);
+                    if (row && row.score > 0) {
+                        st++;
+                        d.setDate(d.getDate() - 1);
+                    } else break;
+                }
+                return st;
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : DASHBOARD
+══════════════════════════════════════════ */
+            async function pgDash() {
+                const [
+                    todayPts,
+                    weekPts,
+                    monthPts,
+                    st,
+                    objData,
+                    op1Data,
+                    dsData,
+                ] = await Promise.all([
+                    getTodayScore(),
+                    getPeriodScore(7),
+                    getPeriodScore(30),
+                    getStreak(),
+                    sb
+                        .from("objectives")
+                        .select("id,done")
+                        .eq("user_id", CU.id),
+                    sb
+                        .from("one_percent")
+                        .select("id,txt")
+                        .eq("user_id", CU.id)
+                        .eq("created_at", today())
+                        .limit(1),
+                    sb
+                        .from("daily_scores")
+                        .select("score_date,score")
+                        .eq("user_id", CU.id)
+                        .order("score_date", { ascending: false })
+                        .limit(90),
+                ]);
+
+                const l = lvl(CS.total_score || 0);
+                const od = objData.data
+                    ? objData.data.filter((o) => o.done).length
+                    : 0;
+                const objTotal = objData.data ? objData.data.length : 0;
+                const op1 = op1Data.data?.[0];
+                const hasMission =
+                    CS.one_thing_date === today() && CS.one_thing_txt;
+                const ds = daysSince(CS.created_at);
+                const pd = Math.min(100, Math.round((todayPts / 50) * 100));
+                const pw = Math.min(100, Math.round((weekPts / 300) * 100));
+                const pm = Math.min(100, Math.round((monthPts / 1200) * 100));
+
+                let h = `<div class="flex jcsb aic mb20">
+    <div><h1 class="f0" style="font-size:24px">Dashboard</h1>
+    <p class="f1 tmuted tsm" style="margin-top:3px">${new Date().toLocaleDateString(
+        "fr-FR",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+    )}</p></div>
+    ${
+        ds > 0
+            ? `<span class="lvbadge lv${l.n} f0"><i class="fas fa-calendar-days"></i> Jour ${ds}</span>`
+            : ""
+    }
+  </div>`;
+
+                // Mission
+                if (hasMission) {
+                    h += `<div class="mission f1">
+      <div class="eyebrow"><i class="fas fa-crosshairs"></i> MISSION DU JOUR
+        <button class="btn btn-g" style="padding:2px 8px;font-size:10px;margin-left:auto" onclick="openMission()"><i class="fas fa-pen"></i></button>
+      </div>
+      <div class="mtext">${esc(CS.one_thing_txt)}</div>
+      <div class="msub">Accomplis ceci avant toute autre chose.</div>
+    </div>`;
+                } else {
+                    h += `<div class="mission f1" style="cursor:pointer" onclick="openMission()">
+      <div class="eyebrow"><i class="fas fa-crosshairs"></i> MISSION DU JOUR</div>
+      <div class="mtext tmuted" style="font-size:16px">Définis ta mission unique pour aujourd'hui →</div>
+    </div>`;
+                }
+
+                // Stats
+                h += `<div class="grid-stats f2">
+    <div class="card glow"><div class="flex aic g8 mb8"><div class="icon icon-or"><i class="fas fa-shield-halved"></i></div><span class="txs tmuted">Score</span></div><div class="bignum tor">${
+        CS.total_score || 0
+    }</div><div class="biglabel">Total</div><div class="lvbadge lv${
+                    l.n
+                } mt8"><i class="fas ${l.icon}"></i> Niv.${l.n}</div></div>
+    <div class="card glow"><div class="flex aic g8 mb8"><div class="icon icon-go"><i class="fas fa-fire"></i></div><span class="txs tmuted">Série</span></div><div class="bignum" style="color:var(--ac2)">${st}</div><div class="biglabel">Jours consécutifs</div></div>
+    <div class="card glow"><div class="flex aic g8 mb8"><div class="icon icon-gr"><i class="fas fa-bullseye"></i></div><span class="txs tmuted">Objectifs</span></div><div class="bignum" style="color:var(--ac3)">${od}</div><div class="biglabel">Réalisés / ${objTotal}</div></div>
+    <div class="card glow"><div class="flex aic g8 mb8"><div class="icon icon-re"><i class="fas fa-bolt"></i></div><span class="txs tmuted">Aujourd'hui</span></div><div class="bignum" style="color:var(--dg)">${todayPts}</div><div class="biglabel">Points</div><div class="pbar mt8"><div class="pbarfill pf-or" style="width:${pd}%"></div></div></div>
+  </div>`;
+
+                // Progression + Heatmap
+                h += `<div class="g2 f3">
+    <div class="card">
+      <div class="cardh"><span class="cardtitle"><i class="fas fa-chart-area" style="color:var(--ac);margin-right:7px"></i>Progression</span></div>
+      ${[
+          ["Quotidien", pd, "or"],
+          ["Semaine", pw, "go"],
+          ["Mois", pm, "gr"],
+      ]
+          .map(
+              ([label, val, c]) => `
+        <div class="mb12"><div class="flex jcsb mb4"><span class="tsm">${label}</span><span class="tsm fw7">${val}%</span></div>
+        <div class="pbar"><div class="pbarfill pf-${c}" style="width:${val}%"></div></div></div>`
+          )
+          .join("")}
+      <div><div class="flex jcsb mb4"><span class="tsm">Niv.${l.n}${
+                    l.n < 5 ? " → " + (l.n + 1) : ""
+                }</span><span class="tsm fw7">${Math.round(
+                    l.progress * 100
+                )}%</span></div>
+      <div class="pbar pbar-lg"><div class="pbarfill pf-or" style="width:${Math.round(
+          l.progress * 100
+      )}%"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="cardh"><span class="cardtitle"><i class="fas fa-calendar-days" style="color:var(--ac2);margin-right:7px"></i>Heatmap (90j)</span></div>
+      <div class="hmap" id="dhmap"></div>
+      <div class="flex aic g6 mt8"><span class="txs tmuted">Moins</span><div style="display:flex;gap:2px">${[
+          "",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+      ]
+          .map(
+              (c) =>
+                  `<div class="hcell ${c}" style="width:9px;height:9px"></div>`
+          )
+          .join("")}</div><span class="txs tmuted">Plus</span></div>
+    </div>
+  </div>`;
+
+                // Chart 30j
+                h += `<div class="g2 f4">
+    <div class="card"><div class="cardh"><span class="cardtitle"><i class="fas fa-chart-line" style="color:var(--ac3);margin-right:7px"></i>Évolution (30j)</span></div><div style="position:relative;height:170px"><canvas id="chartdash"></canvas></div></div>
+    <div class="card"><div class="cardh"><span class="cardtitle"><i class="fas fa-clock-rotate-left" style="color:var(--inf);margin-right:7px"></i>Activité récente</span></div><div id="recentact"></div></div>
+  </div>`;
+
+                // 1% Better
+                if (!op1) {
+                    h += `<div class="card f5" style="border-color:rgba(255,184,0,.22);background:rgba(255,184,0,.03)">
+      <div class="cardh"><span class="cardtitle"><i class="fas fa-arrow-trend-up" style="color:var(--ac2);margin-right:7px"></i>1% Better — Aujourd'hui</span></div>
+      <div class="flex g10"><input type="text" class="fi" id="p1inp" placeholder="Qu'as-tu amélioré de 1% aujourd'hui ?" style="flex:1"><button class="btn btn-p" onclick="save1P()">Valider</button></div>
+    </div>`;
+                } else {
+                    h += `<div class="card f5" style="border-color:rgba(0,230,118,.2)">
+      <div class="flex aic g10"><div class="icon icon-gr"><i class="fas fa-check"></i></div>
+      <div><div class="tsm fw7">1% Better — Aujourd'hui</div><div class="tsm tmuted">${esc(
+          op1.txt
+      )}</div></div></div>
+    </div>`;
+                }
+
+                $("#main").innerHTML = h;
+
+                // Heatmap
+                const hm = $("#dhmap");
+                if (hm && dsData.data) {
+                    const scoreMap = {};
+                    dsData.data.forEach(
+                        (d) => (scoreMap[d.score_date] = d.score)
+                    );
+                    let hmh = "";
+                    for (let i = 90; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        const k = d.toISOString().slice(0, 10);
+                        const s = scoreMap[k] || 0;
+                        const c =
+                            s >= 40
+                                ? "h4"
+                                : s >= 20
+                                ? "h3"
+                                : s >= 8
+                                ? "h2"
+                                : s > 0
+                                ? "h1"
+                                : "";
+                        hmh += `<div class="hcell ${c}" title="${fmtl(
+                            k
+                        )}: ${s}pts"></div>`;
+                    }
+                    hm.innerHTML = hmh;
+                }
+
+                // Chart
+                const cv = $("#chartdash");
+                if (cv && dsData.data) {
+                    const scoreMap = {};
+                    dsData.data.forEach(
+                        (d) => (scoreMap[d.score_date] = d.score)
+                    );
+                    const lbs = [],
+                        dt = [];
+                    for (let i = 29; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        lbs.push(d.getDate() + "/" + (d.getMonth() + 1));
+                        dt.push(scoreMap[d.toISOString().slice(0, 10)] || 0);
+                    }
+                    new Chart(cv, {
+                        type: "line",
+                        data: {
+                            labels: lbs,
+                            datasets: [
+                                {
+                                    data: dt,
+                                    borderColor: "#FF4D00",
+                                    backgroundColor: "rgba(255,77,0,.07)",
+                                    fill: true,
+                                    tension: 0.4,
+                                    pointRadius: 1.5,
+                                    borderWidth: 2,
+                                },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: {
+                                    grid: { color: "rgba(255,255,255,.03)" },
+                                    ticks: {
+                                        color: "#58586e",
+                                        font: { size: 8 },
+                                        maxTicksLimit: 7,
+                                    },
+                                },
+                                y: {
+                                    grid: { color: "rgba(255,255,255,.03)" },
+                                    ticks: {
+                                        color: "#58586e",
+                                        font: { size: 8 },
+                                    },
+                                    beginAtZero: true,
+                                },
+                            },
+                        },
+                    });
+                }
+
+                // Activité récente
+                const ra = $("#recentact");
+                if (ra) {
+                    const [objR, defiR, op1R] = await Promise.all([
+                        sb
+                            .from("objectives")
+                            .select("title,done_at")
+                            .eq("user_id", CU.id)
+                            .eq("done", true)
+                            .order("done_at", { ascending: false })
+                            .limit(2),
+                        sb
+                            .from("defis")
+                            .select("title,done_at")
+                            .eq("user_id", CU.id)
+                            .eq("done", true)
+                            .order("done_at", { ascending: false })
+                            .limit(2),
+                        sb
+                            .from("one_percent")
+                            .select("txt,created_at")
+                            .eq("user_id", CU.id)
+                            .order("created_at", { ascending: false })
+                            .limit(3),
+                    ]);
+                    let ev = [];
+                    (objR.data || []).forEach((o) =>
+                        ev.push({
+                            d: o.done_at,
+                            i: "fa-bullseye",
+                            c: "var(--ac3)",
+                            t: "Objectif : " + o.title,
+                        })
+                    );
+                    (defiR.data || []).forEach((d) =>
+                        ev.push({
+                            d: d.done_at,
+                            i: "fa-fire",
+                            c: "var(--ac)",
+                            t: "Défi : " + d.title,
+                        })
+                    );
+                    (op1R.data || []).forEach((e) =>
+                        ev.push({
+                            d: e.created_at,
+                            i: "fa-arrow-trend-up",
+                            c: "var(--ac2)",
+                            t: "1% Better : " + e.txt,
+                        })
+                    );
+                    ev.sort((a, b) => (b.d || "").localeCompare(a.d || ""));
+                    ra.innerHTML = ev.length
+                        ? ev
+                              .slice(0, 5)
+                              .map(
+                                  (e) =>
+                                      `<div class="flex aic g8" style="padding:5px 0;border-bottom:1px solid var(--bd)"><i class="fas ${
+                                          e.i
+                                      }" style="color:${
+                                          e.c
+                                      };width:16px;text-align:center;flex-shrink:0"></i><span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(
+                                          e.t
+                                      )}</span><span class="txs tmuted" style="flex-shrink:0">${fmt(
+                                          e.d
+                                      )}</span></div>`
+                              )
+                              .join("")
+                        : '<div class="empty" style="padding:14px"><i class="fas fa-ghost"></i><p>Aucune activité récente.</p></div>';
+                }
+            }
+
+            function openMission() {
+                modal(
+                    "Mission du Jour",
+                    `<p class="tsm tmuted mb12">Une seule mission essentielle pour aujourd'hui.</p>
+    <div class="fg"><label class="fl">Ta mission unique</label><input type="text" class="fi" id="minp" value="${
+        CS.one_thing_date === today() ? esc(CS.one_thing_txt || "") : ""
+    }" placeholder="La chose la plus importante aujourd'hui..."></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveMission()">Définir</button>`
+                );
+            }
+            async function saveMission() {
+                const v = $("#minp").value.trim();
+                if (!v) {
+                    toast("Entre ta mission", "warning");
+                    return;
+                }
+                await saveSettings({
+                    one_thing_date: today(),
+                    one_thing_txt: v,
+                });
+                closeM();
+                toast("Mission définie !", "success");
+                renderPage("dashboard");
+            }
+            async function save1P() {
+                const v = $("#p1inp")?.value.trim();
+                if (!v) {
+                    toast("Décris ton amélioration", "warning");
+                    return;
+                }
+                await sb
+                    .from("one_percent")
+                    .insert({ user_id: CU.id, txt: v, created_at: today() });
+                await addPts(2, "other");
+                toast("1% Better enregistré !", "success");
+                renderPage("dashboard");
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : OBJECTIFS
+══════════════════════════════════════════ */
+            const HORIZON_LABELS = {
+                annuel: "Annuel",
+                mensuel: "Mensuel",
+                hebdomadaire: "Hebdo",
+            };
+            const HORIZON_COLORS = {
+                annuel: "tag-or",
+                mensuel: "tag-go",
+                hebdomadaire: "tag-bl",
+            };
+
+            async function pgObj() {
+                const { data: all } = await sb
+                    .from("objectives")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .order("created_at", { ascending: false });
+                const { data: ts } = await sb
+                    .from("taking_souls")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .order("created_at", { ascending: false });
+
+                const horizOrder = { annuel: 0, mensuel: 1, hebdomadaire: 2 };
+                const active = (all || [])
+                    .filter((o) => !o.done)
+                    .sort(
+                        (a, b) =>
+                            (horizOrder[a.horizon] || 1) -
+                            (horizOrder[b.horizon] || 1)
+                    );
+                const done = (all || []).filter((o) => o.done);
+
+                let h = `<div class="mb20"><h1 class="f0" style="font-size:24px">Objectifs</h1><p class="f1 tmuted tsm" style="margin-top:3px">Annuel, mensuel, hebdomadaire. +10 pts par objectif terminé.</p></div>
+  <div class="flex g8 mb20 f1"><button class="btn btn-p" onclick="modalAddObj()"><i class="fas fa-plus"></i> Nouvel objectif</button></div>
+  <div class="tabs f2" data-tg="obj">
+    <div class="tab a" data-tab="obj-act" onclick="sTab('obj','obj-act')">En cours (${
+        active.length
+    })</div>
+    <div class="tab" data-tab="obj-don" onclick="sTab('obj','obj-don')">Terminés (${
+        done.length
+    })</div>
+    <div class="tab" data-tab="obj-woop" onclick="sTab('obj','obj-woop')">WOOP</div>
+    <div class="tab" data-tab="obj-ts" onclick="sTab('obj','obj-ts')">Dépasser (${
+        (ts || []).length
+    })</div>
+  </div>`;
+
+                // Tab actif — groupé par horizon
+                h += `<div id="tp-obj-act">`;
+                if (!active.length) {
+                    h += `<div class="empty f3"><i class="fas fa-bullseye"></i><p>Aucun objectif en cours. Lance-toi.</p></div>`;
+                } else {
+                    ["annuel", "mensuel", "hebdomadaire"].forEach((hz) => {
+                        const group = active.filter((o) => o.horizon === hz);
+                        if (!group.length) return;
+                        h += `<div class="mb12"><div class="flex aic g8 mb10"><span class="tag ${HORIZON_COLORS[hz]}">${HORIZON_LABELS[hz]}</span><div style="flex:1;height:1px;background:var(--bd)"></div></div>`;
+                        group.forEach((o) => {
+                            const dl = daysLeft(o.deadline);
+                            const dlClass =
+                                dl === null
+                                    ? ""
+                                    : dl < 0
+                                    ? "ddl-late"
+                                    : dl <= 3
+                                    ? "ddl-soon"
+                                    : "ddl-ok";
+                            const dlTxt =
+                                dl === null
+                                    ? ""
+                                    : dl < 0
+                                    ? `En retard (${Math.abs(dl)}j)`
+                                    : dl === 0
+                                    ? "Aujourd'hui !"
+                                    : dl + "j restants";
+                            h += `<div class="card mb10 glow f3" style="padding:14px"><div class="flex aic g10">
+          <div onclick="toggleObj('${
+              o.id
+          }')" style="width:20px;height:20px;border-radius:5px;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all var(--t)"><i class="fas fa-check" style="color:transparent;font-size:9px"></i></div>
+          <div style="flex:1;min-width:0">
+            <div class="tsm fw7 mb4">${esc(o.title)}</div>
+            ${
+                o.deadline
+                    ? `<div class="txs ${dlClass}"><i class="fas fa-calendar-day"></i> ${dlTxt} (${fmt(
+                          o.deadline
+                      )})</div>`
+                    : ""
+            }
+            ${
+                o.first_step
+                    ? `<div class="mt4"><span class="tag tag-or"><i class="fas fa-shoe-prints"></i> ${esc(
+                          o.first_step
+                      )}</span></div>`
+                    : ""
+            }
+          </div>
+          <div class="flex g6 aic" style="flex-shrink:0">
+            <button class="btn btn-g btn-ic btn-sm" onclick="modalEditObj('${
+                o.id
+            }')"><i class="fas fa-pen"></i></button>
+            <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer cet objectif ?',()=>delObj('${
+                o.id
+            }'))"><i class="fas fa-trash"></i></button>
+          </div>
+        </div></div>`;
+                        });
+                        h += `</div>`;
+                    });
+                }
+                h += `</div>`;
+
+                // Tab terminés
+                h += `<div id="tp-obj-don" style="display:none">`;
+                if (!done.length)
+                    h += `<div class="empty"><i class="fas fa-trophy"></i><p>Aucun objectif terminé.</p></div>`;
+                else
+                    done.forEach((o) => {
+                        h += `<div class="card mb10" style="padding:12px;opacity:.55"><div class="flex aic g10">
+      <div style="width:20px;height:20px;border-radius:5px;background:var(--ac);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-check" style="color:#fff;font-size:9px"></i></div>
+      <div style="flex:1"><div class="tsm fw7" style="text-decoration:line-through;color:var(--tx3)">${esc(
+          o.title
+      )}</div><div class="txs tmuted">${
+                            o.done_at ? "Terminé le " + fmt(o.done_at) : ""
+                        }</div></div>
+      <span class="tag ${HORIZON_COLORS[o.horizon] || "tag-muted"}">${
+                            HORIZON_LABELS[o.horizon] || o.horizon
+                        }</span>
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delObj('${
+          o.id
+      }'))"><i class="fas fa-trash"></i></button>
+    </div></div>`;
+                    });
+                h += `</div>`;
+
+                // Tab WOOP
+                h += `<div id="tp-obj-woop" style="display:none"><div class="card"><p class="tsm tmuted mb16">Résultat désiré, obstacles anticipés, plan de réaction.</p>`;
+                const woop = (all || []).filter((o) => !o.done && o.outcome);
+                if (!woop.length)
+                    h += `<div class="empty"><i class="fas fa-brain"></i><p>Remplis le champ "Résultat désiré" lors de la création.</p></div>`;
+                else
+                    woop.forEach((o) => {
+                        h += `<div class="card mb12" style="background:var(--ib)">
+      <div class="flex aic g8 mb8"><div class="fw7 tsm">${esc(
+          o.title
+      )}</div><span class="tag ${HORIZON_COLORS[o.horizon] || "tag-muted"}">${
+                            HORIZON_LABELS[o.horizon] || ""
+                        }</span></div>
+      <div class="mb8"><span class="tag tag-gr">Résultat</span><div class="tsm mt4">${esc(
+          o.outcome
+      )}</div></div>
+      <div class="mb8"><span class="tag tag-re">Obstacles</span><div class="tsm mt4">${esc(
+          o.obstacles || "—"
+      )}</div></div>
+      <div><span class="tag tag-bl">Plan</span><div class="tsm mt4">${esc(
+          o.plan || "—"
+      )}</div></div>
+    </div>`;
+                    });
+                h += `</div></div>`;
+
+                // Tab Taking Their Souls
+                h += `<div id="tp-obj-ts" style="display:none">
+  <div class="card mb16" style="border-color:rgba(255,61,87,.2)">
+    <div class="cardh"><span class="cardtitle"><i class="fas fa-bolt" style="color:var(--dg);margin-right:7px"></i>Dépasser ses références</span></div>
+    <p class="tsm tmuted mb12">Définis qui tu veux dépasser et comment.</p>
+    <button class="btn btn-p btn-sm mb12" onclick="modalAddTS()"><i class="fas fa-plus"></i> Ajouter</button>`;
+                if (!(ts || []).length)
+                    h += `<div class="empty"><i class="fas fa-bolt"></i><p>Ajoute un objectif de dépassement.</p></div>`;
+                else
+                    (ts || []).forEach((t) => {
+                        h += `<div class="card mb8 mt8" style="background:var(--ib);padding:12px">
+      <div class="flex jcsb aic mb6"><div class="fw7 tsm">${esc(
+          t.objective
+      )}</div>
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delTS('${
+          t.id
+      }'))"><i class="fas fa-trash"></i></button></div>
+      ${
+          t.reference
+              ? `<div class="tsm mb4"><strong>Ref :</strong> ${esc(
+                    t.reference
+                )}</div>`
+              : ""
+      }
+      ${
+          t.strategy
+              ? `<div class="tsm mb8"><strong>Stratégie :</strong> ${esc(
+                    t.strategy
+                )}</div>`
+              : ""
+      }
+      <div class="pbar pbar-lg mb4"><div class="pbarfill pf-or" style="width:${
+          t.progress || 0
+      }%"></div></div>
+      <div class="flex jcsb"><span class="txs tmuted">${t.progress || 0}%</span>
+      <button class="btn btn-p btn-sm" onclick="progTS('${t.id}','${
+                            t.progress || 0
+                        }')">Progresser +15%</button></div>
+    </div>`;
+                    });
+                h += `</div></div>`;
+
+                $("#main").innerHTML = h;
+            }
+
+            function modalAddObj() {
+                modal(
+                    "Nouvel Objectif",
+                    `<div class="fstep-indicator"><div class="fstep-dot a" id="sd1"></div><div class="fstep-dot" id="sd2"></div><span class="fstep-label" id="slabel">Étape 1 / 2 — Essentiel</span></div>
+    <div class="fstep a" id="fs1">
+      <div class="fg"><label class="fl">Titre *</label><input type="text" class="fi" id="otitle" placeholder="Ex: Lancer mon portfolio"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Horizon</label><select class="fse" id="ohorizon"><option value="annuel">Annuel</option><option value="mensuel" selected>Mensuel</option><option value="hebdomadaire">Hebdomadaire</option></select></div>
+        <div class="fg"><label class="fl">Date limite</label><input type="date" class="fi" id="odeadline"></div>
+      </div>
+      <div class="fg"><label class="fl">Premier pas concret</label><input type="text" class="fi" id="ofirst" placeholder="La toute première action à faire"></div>
+    </div>
+    <div class="fstep" id="fs2">
+      <p class="tsm tmuted mb12">Optionnel — WOOP (visualisation)</p>
+      <div class="fg"><label class="fl">Résultat désiré</label><input type="text" class="fi" id="ooutcome" placeholder="Visualise ce que tu veux accomplir"></div>
+      <div class="fg"><label class="fl">Obstacles à anticiper</label><input type="text" class="fi" id="oobst" placeholder="Ce qui pourrait t'en empêcher"></div>
+      <div class="fg"><label class="fl">Plan de réaction</label><input type="text" class="fi" id="oplan" placeholder="Si obstacle → je fais..."></div>
+    </div>`,
+                    `<button class="btn btn-s" id="btnback" onclick="objStep(1)" style="display:none"><i class="fas fa-arrow-left"></i></button>
+    <button class="btn btn-s" onclick="closeM()">Annuler</button>
+    <button class="btn btn-p" id="btnnext" onclick="objStep(2)">Suivant</button>`
+                );
+            }
+            function objStep(step) {
+                if (step === 2) {
+                    const t = $("#otitle")?.value.trim();
+                    if (!t) {
+                        toast("Le titre est requis", "warning");
+                        return;
+                    }
+                    $("#fs1").classList.remove("a");
+                    $("#fs2").classList.add("a");
+                    $("#sd1").classList.remove("a");
+                    $("#sd2").classList.add("a");
+                    $("#slabel").textContent = "Étape 2 / 2 — WOOP (optionnel)";
+                    $("#btnback").style.display = "";
+                    $("#btnnext").textContent = "Créer";
+                    $("#btnnext").onclick = saveObj;
+                } else {
+                    $("#fs2").classList.remove("a");
+                    $("#fs1").classList.add("a");
+                    $("#sd2").classList.remove("a");
+                    $("#sd1").classList.add("a");
+                    $("#slabel").textContent = "Étape 1 / 2 — Essentiel";
+                    $("#btnback").style.display = "none";
+                    $("#btnnext").textContent = "Suivant";
+                    $("#btnnext").onclick = () => objStep(2);
+                }
+            }
+            async function saveObj() {
+                const t = $("#otitle")?.value.trim();
+                if (!t) return;
+                await sb.from("objectives").insert({
+                    user_id: CU.id,
+                    title: t,
+                    horizon: $("#ohorizon").value,
+                    deadline: $("#odeadline").value || null,
+                    first_step: $("#ofirst").value.trim(),
+                    outcome: $("#ooutcome").value.trim(),
+                    obstacles: $("#oobst").value.trim(),
+                    plan: $("#oplan").value.trim(),
+                    done: false,
+                    created_at: today(),
+                });
+                closeM();
+                toast("Objectif créé !", "success");
+                renderPage("objectives");
+            }
+            async function modalEditObj(id) {
+                const { data: o } = await sb
+                    .from("objectives")
+                    .select("*")
+                    .eq("id", id)
+                    .single();
+                if (!o) return;
+                modal(
+                    "Modifier l'Objectif",
+                    `<div class="fg"><label class="fl">Titre</label><input type="text" class="fi" id="otitle" value="${esc(
+                        o.title
+                    )}"></div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Horizon</label><select class="fse" id="ohorizon"><option value="annuel"${
+          o.horizon === "annuel" ? " selected" : ""
+      }>Annuel</option><option value="mensuel"${
+                        o.horizon === "mensuel" ? " selected" : ""
+                    }>Mensuel</option><option value="hebdomadaire"${
+                        o.horizon === "hebdomadaire" ? " selected" : ""
+                    }>Hebdomadaire</option></select></div>
+      <div class="fg"><label class="fl">Date limite</label><input type="date" class="fi" id="odeadline" value="${
+          o.deadline || ""
+      }"></div>
+    </div>
+    <div class="fg"><label class="fl">Premier pas</label><input type="text" class="fi" id="ofirst" value="${esc(
+        o.first_step || ""
+    )}"></div>
+    <div class="fg"><label class="fl">Résultat désiré</label><input type="text" class="fi" id="ooutcome" value="${esc(
+        o.outcome || ""
+    )}"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Obstacles</label><input type="text" class="fi" id="oobst" value="${esc(
+        o.obstacles || ""
+    )}"></div>
+    <div class="fg"><label class="fl">Plan</label><input type="text" class="fi" id="oplan" value="${esc(
+        o.plan || ""
+    )}"></div></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="updateObj('${id}')">Sauvegarder</button>`
+                );
+            }
+            async function updateObj(id) {
+                await sb
+                    .from("objectives")
+                    .update({
+                        title: $("#otitle").value.trim(),
+                        horizon: $("#ohorizon").value,
+                        deadline: $("#odeadline").value || null,
+                        first_step: $("#ofirst").value.trim(),
+                        outcome: $("#ooutcome").value.trim(),
+                        obstacles: $("#oobst").value.trim(),
+                        plan: $("#oplan").value.trim(),
+                    })
+                    .eq("id", id);
+                closeM();
+                toast("Objectif mis à jour", "success");
+                renderPage("objectives");
+            }
+            async function toggleObj(id) {
+                const { data: o } = await sb
+                    .from("objectives")
+                    .select("done")
+                    .eq("id", id)
+                    .single();
+                if (!o) return;
+                const done = !o.done;
+                await sb
+                    .from("objectives")
+                    .update({ done, done_at: done ? today() : null })
+                    .eq("id", id);
+                if (done) {
+                    await addPts(10, "obj");
+                    toast("Objectif atteint ! +10 pts", "success");
+                    confetti();
+                }
+                renderPage("objectives");
+            }
+            async function delObj(id) {
+                await sb.from("objectives").delete().eq("id", id);
+                renderPage("objectives");
+            }
+            function modalAddTS() {
+                modal(
+                    "Dépasser ses références",
+                    `<div class="fg"><label class="fl">Qui veux-tu dépasser ?</label><input type="text" class="fi" id="tsref" placeholder="Une personne, un standard..."></div>
+    <div class="fg"><label class="fl">Objectif supérieur</label><input type="text" class="fi" id="tsobj" placeholder="Ce que tu veux atteindre"></div>
+    <div class="fg"><label class="fl">Stratégie</label><textarea class="fta" id="tsstrat" placeholder="Comment tu vas y arriver..."></textarea></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveTS()">Créer</button>`
+                );
+            }
+            async function saveTS() {
+                const o = $("#tsobj")?.value.trim();
+                if (!o) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("taking_souls")
+                    .insert({
+                        user_id: CU.id,
+                        reference: $("#tsref").value.trim(),
+                        objective: o,
+                        strategy: $("#tsstrat").value.trim(),
+                        progress: 0,
+                        created_at: today(),
+                    });
+                closeM();
+                toast("Créé !", "success");
+                renderPage("objectives");
+            }
+            async function progTS(id, current) {
+                const prog = Math.min(100, parseInt(current) + 15);
+                await sb
+                    .from("taking_souls")
+                    .update({ progress: prog })
+                    .eq("id", id);
+                if (prog >= 100) {
+                    await addPts(20, "defi");
+                    toast("Référence dépassée ! +20 pts", "success");
+                    confetti();
+                } else {
+                    await addPts(5, "other");
+                    toast("+5 pts", "success");
+                }
+                renderPage("objectives");
+            }
+            async function delTS(id) {
+                await sb.from("taking_souls").delete().eq("id", id);
+                renderPage("objectives");
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : DÉFIS
+══════════════════════════════════════════ */
+            const GOGGINS_TPL = [
+                {
+                    id: "g1",
+                    title: "Réveil 4h30",
+                    desc: "Se lever à 4h30 pendant 7 jours",
+                },
+                {
+                    id: "g2",
+                    title: "Douche froide",
+                    desc: "3 min de froid chaque jour pendant 14 jours",
+                },
+                {
+                    id: "g3",
+                    title: "100 pompes/jour",
+                    desc: "Sans exception pendant 7 jours",
+                },
+                {
+                    id: "g4",
+                    title: "Course avant l'aube",
+                    desc: "5km avant le lever du soleil",
+                },
+                {
+                    id: "g5",
+                    title: "48h zéro excuse",
+                    desc: "Aucune excuse pendant 48 heures",
+                },
+                {
+                    id: "g6",
+                    title: "Méditation 30 min",
+                    desc: "30 min/jour pendant 10 jours",
+                },
+            ];
+
+            async function pgDefis() {
+                const { data: all } = await sb
+                    .from("defis")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .order("created_at", { ascending: false });
+                const goggins = (all || []).filter(
+                    (d) => d.type === "goggins" || d.type === "custom"
+                );
+                const inconfort = (all || []).filter(
+                    (d) => d.type === "inconfort"
+                );
+                const pct40 = (all || []).filter((d) => d.type === "pct40");
+                const onemore = (all || []).filter((d) => d.type === "onemore");
+
+                let h = `<div class="mb20"><h1 class="f0" style="font-size:24px">Défis</h1><p class="f1 tmuted tsm" style="margin-top:3px">Dépasse tes limites physiques et mentales.</p></div>
+  <div class="tabs f1" data-tg="def">
+    <div class="tab a" data-tab="def-go" onclick="sTab('def','def-go')">Défis Goggins</div>
+    <div class="tab" data-tab="def-inc" onclick="sTab('def','def-inc')">Zone d'inconfort</div>
+    <div class="tab" data-tab="def-40" onclick="sTab('def','def-40')">Règle des 40%</div>
+    <div class="tab" data-tab="def-om" onclick="sTab('def','def-om')">Un de plus</div>
+  </div>`;
+
+                // Goggins
+                h += `<div id="tp-def-go" class="f2"><div class="flex g8 mb16"><button class="btn btn-p btn-sm" onclick="modalAddDefi()"><i class="fas fa-plus"></i> Défi personnalisé</button></div>`;
+                GOGGINS_TPL.forEach((g) => {
+                    const done = goggins.find(
+                        (d) => d.ref_id === g.id && d.done
+                    );
+                    const active = goggins.find(
+                        (d) => d.ref_id === g.id && !d.done
+                    );
+                    h += `<div class="card mb10 glow" style="padding:14px"><div class="flex aic g10">
+      <div class="icon icon-or" style="width:32px;height:32px;font-size:12px"><i class="fas fa-fire"></i></div>
+      <div style="flex:1;min-width:0"><div class="fw7 tsm">${
+          g.title
+      }</div><div class="txs tmuted">${g.desc}</div></div>
+      <span class="tag tag-or">+20</span>
+      ${
+          done
+              ? '<span class="tag tag-gr">Terminé</span>'
+              : active
+              ? `<button class="btn btn-p btn-sm" onclick="completeDefi('${active.id}')">Terminer</button>`
+              : `<button class="btn btn-s btn-sm" onclick="startGoggins('${g.id}','${g.title}','${g.desc}')">Relever</button>`
+      }
+    </div></div>`;
+                });
+                goggins
+                    .filter((d) => d.type === "custom")
+                    .forEach((d) => {
+                        h += `<div class="card mb10" style="padding:14px"><div class="flex aic g10">
+      <div style="flex:1;min-width:0"><div class="fw7 tsm">${esc(
+          d.title
+      )}</div>${
+                            d.description
+                                ? `<div class="txs tmuted">${esc(
+                                      d.description
+                                  )}</div>`
+                                : ""
+                        }</div>
+      <span class="tag tag-go">+20</span>
+      ${
+          d.done
+              ? '<span class="tag tag-gr">Terminé</span>'
+              : `<button class="btn btn-p btn-sm" onclick="completeDefi('${d.id}')">Terminer</button>`
+      }
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delDefi('${
+          d.id
+      }'))"><i class="fas fa-trash"></i></button>
+    </div></div>`;
+                    });
+                h += `</div>`;
+
+                // Inconfort
+                h += `<div id="tp-def-inc" style="display:none"><div class="card mb16" style="border-color:rgba(255,77,0,.18)">
+    <div class="cardh"><span class="cardtitle"><i class="fas fa-brain" style="color:var(--ac);margin-right:7px"></i>Zone d'inconfort</span></div>
+    <p class="tsm tmuted mb12">Activités difficiles régulières. +15 pts par exécution.</p>
+    <button class="btn btn-p btn-sm mb12" onclick="modalAddInconfort()"><i class="fas fa-plus"></i> Ajouter</button>`;
+                if (!inconfort.length)
+                    h += `<div class="empty"><i class="fas fa-brain"></i><p>Ajoute ta première activité difficile.</p></div>`;
+                else
+                    inconfort.forEach((d) => {
+                        const diffClass =
+                            d.difficulty === "hard"
+                                ? "tag-re"
+                                : d.difficulty === "medium"
+                                ? "tag-go"
+                                : "tag-bl";
+                        const diffLabel =
+                            d.difficulty === "hard"
+                                ? "Difficile"
+                                : d.difficulty === "medium"
+                                ? "Moyen"
+                                : "Modéré";
+                        h += `<div class="card mb8" style="padding:12px;background:var(--ib)">
+      <div class="flex jcsb aic mb6"><div class="fw7 tsm">${esc(d.title)}</div>
+      <div class="flex g6 aic"><span class="tag ${diffClass}">${diffLabel}</span>
+      <button class="btn btn-p btn-sm" onclick="execInconfort('${d.id}','${
+                            d.executions || 0
+                        }')"><i class="fas fa-check"></i></button>
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delDefi('${
+          d.id
+      }'))"><i class="fas fa-trash"></i></button></div></div>
+      <div class="txs tmuted">${d.frequency || ""} · ${
+                            d.executions || 0
+                        } exécution(s)</div>
+      <div class="pbar mt6"><div class="pbarfill pf-or" style="width:${Math.min(
+          100,
+          (d.executions || 0) * 10
+      )}%"></div></div>
+    </div>`;
+                    });
+                h += `</div></div>`;
+
+                // 40%
+                h += `<div id="tp-def-40" style="display:none"><div class="card mb16" style="border-color:rgba(255,184,0,.18)">
+    <div class="cardh"><span class="cardtitle"><i class="fas fa-arrow-up-right-dots" style="color:var(--ac2);margin-right:7px"></i>Règle des 40%</span></div>
+    <p class="tsm tmuted mb12">Tu n'es qu'à 40% de tes capacités réelles.</p>
+    <button class="btn btn-p btn-sm mb12" onclick="modalAdd40()"><i class="fas fa-plus"></i> Ajouter</button>`;
+                if (!pct40.length)
+                    h += `<div class="empty"><i class="fas fa-arrow-up-right-dots"></i><p>Définis ton premier exercice.</p></div>`;
+                else
+                    pct40.forEach((d) => {
+                        const cur =
+                            d.base_value +
+                            Math.floor(
+                                d.base_value * 0.07 * (d.increments || 0)
+                            );
+                        const pct = Math.min(
+                            100,
+                            Math.round((cur / d.target_value) * 100)
+                        );
+                        h += `<div class="card mb8" style="padding:12px;background:var(--ib)">
+      <div class="flex jcsb aic mb6"><div class="fw7 tsm">${esc(d.title)}</div>
+      <div class="flex g6"><button class="btn btn-p btn-sm" onclick="inc40('${
+          d.id
+      }','${d.increments || 0}')"><i class="fas fa-plus"></i> Augmenter</button>
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delDefi('${
+          d.id
+      }'))"><i class="fas fa-trash"></i></button></div></div>
+      <div class="flex jcsb tsm mb6"><span>Actuel : <strong>${cur} ${esc(
+                            d.unit || ""
+                        )}</strong></span><span>Cible : <strong>${
+                            d.target_value
+                        } ${esc(d.unit || "")}</strong></span></div>
+      <div class="pbar pbar-lg"><div class="pbarfill pf-go" style="width:${pct}%"></div></div>
+      <div class="txs tmuted mt4">${pct}%</div>
+    </div>`;
+                    });
+                h += `</div></div>`;
+
+                // Un de plus
+                h += `<div id="tp-def-om" style="display:none"><div class="card mb16" style="border-color:rgba(0,230,118,.18)">
+    <div class="cardh"><span class="cardtitle"><i class="fas fa-plus" style="color:var(--ac3);margin-right:7px"></i>Un de plus</span></div>
+    <p class="tsm tmuted mb12">Quand tu veux arrêter, fais-en un de plus. +5 pts.</p>
+    <div class="flex g10 mb12"><input type="text" class="fi" id="ominp" placeholder="1 pompe de plus, 1 page de plus..." style="flex:1"><button class="btn btn-p" onclick="saveOM()">OK</button></div>`;
+                if (!onemore.length)
+                    h += `<div class="empty"><i class="fas fa-plus"></i><p>Aucun "un de plus" enregistré.</p></div>`;
+                else
+                    onemore.slice(0, 10).forEach((d) => {
+                        h += `<div class="flex aic g8" style="padding:5px 0;border-bottom:1px solid var(--bd)">
+      <i class="fas fa-plus-circle" style="color:var(--ac3);flex-shrink:0"></i>
+      <span style="flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(
+          d.title
+      )}</span>
+      <span class="txs tmuted">${fmt(d.created_at)}</span></div>`;
+                    });
+                h += `</div></div>`;
+
+                $("#main").innerHTML = h;
+            }
+
+            async function startGoggins(refId, title, desc) {
+                await sb
+                    .from("defis")
+                    .insert({
+                        user_id: CU.id,
+                        ref_id: refId,
+                        type: "goggins",
+                        title,
+                        description: desc,
+                        done: false,
+                        created_at: today(),
+                    });
+                toast("Défi relevé !", "success");
+                renderPage("defis");
+            }
+            function modalAddDefi() {
+                modal(
+                    "Défi personnalisé",
+                    `<div class="fg"><label class="fl">Titre</label><input type="text" class="fi" id="dtitle" placeholder="Titre du défi"></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="ddesc" placeholder="Décris le défi..."></textarea></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveDefiCustom()">Créer</button>`
+                );
+            }
+            async function saveDefiCustom() {
+                const t = $("#dtitle")?.value.trim();
+                if (!t) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("defis")
+                    .insert({
+                        user_id: CU.id,
+                        ref_id: null,
+                        type: "custom",
+                        title: t,
+                        description: $("#ddesc").value.trim(),
+                        done: false,
+                        created_at: today(),
+                    });
+                closeM();
+                toast("Défi créé !", "success");
+                renderPage("defis");
+            }
+            async function completeDefi(id) {
+                await sb
+                    .from("defis")
+                    .update({ done: true, done_at: today() })
+                    .eq("id", id);
+                await addPts(20, "defi");
+                toast("Défi terminé ! +20 pts", "success");
+                confetti();
+                renderPage("defis");
+            }
+            async function delDefi(id) {
+                await sb.from("defis").delete().eq("id", id);
+                renderPage("defis");
+            }
+            function modalAddInconfort() {
+                modal(
+                    "Zone d'inconfort",
+                    `<div class="fg"><label class="fl">Activité</label><input type="text" class="fi" id="ititle" placeholder="Ex: Douche froide 5 min"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Fréquence</label><select class="fse" id="ifreq"><option>Quotidienne</option><option>3x/semaine</option><option>Hebdomadaire</option></select></div>
+    <div class="fg"><label class="fl">Difficulté</label><select class="fse" id="idiff"><option value="easy">Modérée</option><option value="medium">Moyenne</option><option value="hard">Difficile</option></select></div></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveInconfort()">Ajouter</button>`
+                );
+            }
+            async function saveInconfort() {
+                const t = $("#ititle")?.value.trim();
+                if (!t) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("defis")
+                    .insert({
+                        user_id: CU.id,
+                        type: "inconfort",
+                        title: t,
+                        frequency: $("#ifreq").value,
+                        difficulty: $("#idiff").value,
+                        executions: 0,
+                        done: false,
+                        created_at: today(),
+                    });
+                closeM();
+                toast("Activité ajoutée", "success");
+                renderPage("defis");
+            }
+            async function execInconfort(id, current) {
+                await sb
+                    .from("defis")
+                    .update({ executions: parseInt(current) + 1 })
+                    .eq("id", id);
+                await addPts(15, "defi");
+                toast("Exécuté ! +15 pts", "success");
+                renderPage("defis");
+            }
+            function modalAdd40() {
+                modal(
+                    "Règle des 40%",
+                    `<div class="fg"><label class="fl">Exercice</label><input type="text" class="fi" id="ptitle" placeholder="Ex: Pompes"></div>
+    <div class="fr2"><div class="fg"><label class="fl">Base actuelle</label><input type="number" class="fi" id="pbase" placeholder="10" min="1"></div>
+    <div class="fg"><label class="fl">Cible</label><input type="number" class="fi" id="ptarget" placeholder="50" min="1"></div></div>
+    <div class="fg"><label class="fl">Unité</label><input type="text" class="fi" id="punit" placeholder="pompes, km, min..."></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="save40()">Créer</button>`
+                );
+            }
+            async function save40() {
+                const t = $("#ptitle")?.value.trim();
+                if (!t) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("defis")
+                    .insert({
+                        user_id: CU.id,
+                        type: "pct40",
+                        title: t,
+                        base_value: parseInt($("#pbase").value) || 10,
+                        target_value: parseInt($("#ptarget").value) || 50,
+                        unit: $("#punit").value || "unités",
+                        increments: 0,
+                        done: false,
+                        created_at: today(),
+                    });
+                closeM();
+                toast("Exercice créé !", "success");
+                renderPage("defis");
+            }
+            async function inc40(id, current) {
+                await sb
+                    .from("defis")
+                    .update({ increments: parseInt(current) + 1 })
+                    .eq("id", id);
+                await addPts(5, "other");
+                toast("+5 pts", "success");
+                renderPage("defis");
+            }
+            async function saveOM() {
+                const v = $("#ominp")?.value.trim();
+                if (!v) {
+                    toast("Décris ton effort", "warning");
+                    return;
+                }
+                await sb
+                    .from("defis")
+                    .insert({
+                        user_id: CU.id,
+                        type: "onemore",
+                        title: v,
+                        done: true,
+                        created_at: today(),
+                    });
+                await addPts(5, "other");
+                toast("Un de plus ! +5 pts", "success");
+                renderPage("defis");
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : COOKIE JAR
+══════════════════════════════════════════ */
+            async function pgCJ() {
+                const { data: all } = await sb
+                    .from("cookiejar")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .order("created_at", { ascending: false });
+                const cats = [
+                    "Scolaire",
+                    "Personnel",
+                    "Professionnel",
+                    "Sportif",
+                ];
+
+                let h = `<div class="mb20"><h1 class="f0" style="font-size:24px">Cookie Jar</h1><p class="f1 tmuted tsm" style="margin-top:3px">Ton coffre de victoires. Puise dedans quand tu doutes.</p></div>
+  <div class="flex g8 mb20 f1">
+    <button class="btn btn-p" onclick="modalAddCJ()"><i class="fas fa-plus"></i> Ajouter une victoire</button>
+    <button class="btn btn-s" onclick="randomCJ()"><i class="fas fa-dice"></i> Inspire-moi</button>
+  </div>
+  <div class="tabs f2" data-tg="cj">`;
+                cats.forEach(
+                    (c, i) =>
+                        (h += `<div class="tab ${
+                            i === 0 ? "a" : ""
+                        }" data-tab="cj-${c}" onclick="sTab('cj','cj-${c}')">${c}</div>`)
+                );
+                h += `<div class="tab" data-tab="cj-all" onclick="sTab('cj','cj-all')">Toutes</div></div>`;
+                cats.forEach((c, i) => {
+                    h += `<div id="tp-cj-${c}" style="display:${
+                        i === 0 ? "block" : "none"
+                    }">${renderCJList(
+                        (all || []).filter((x) => x.category === c)
+                    )}</div>`;
+                });
+                h += `<div id="tp-cj-all" style="display:none">${renderCJList(
+                    all || []
+                )}</div>`;
+
+                $("#main").innerHTML = h;
+            }
+            function renderCJList(list) {
+                if (!list.length)
+                    return `<div class="empty f3"><i class="fas fa-cookie-bite"></i><p>Aucune victoire dans cette catégorie.</p></div>`;
+                const catColors = {
+                    Sportif: "tag-or",
+                    Professionnel: "tag-bl",
+                    Scolaire: "tag-go",
+                    Personnel: "tag-gr",
+                };
+                return list
+                    .map(
+                        (
+                            c
+                        ) => `<div class="card mb10 glow f3" style="padding:14px">
+    <div class="flex aic g10 mb6">
+      <div class="icon icon-go" style="width:28px;height:28px;font-size:11px"><i class="fas fa-trophy"></i></div>
+      <div style="flex:1;min-width:0"><div class="fw7 tsm">${esc(
+          c.title
+      )}</div></div>
+      <span class="tag ${catColors[c.category] || "tag-muted"}">${
+                            c.category
+                        }</span>
+      <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer cette victoire ?',()=>delCJ('${
+          c.id
+      }'))"><i class="fas fa-trash"></i></button>
+    </div>
+    ${
+        c.description
+            ? `<div class="txs tmuted mb4">${esc(c.description)}</div>`
+            : ""
+    }
+    ${
+        c.challenge
+            ? `<div class="txs tmuted"><i class="fas fa-mountain"></i> ${esc(
+                  c.challenge
+              )}</div>`
+            : ""
+    }
+    <div class="txs tmuted mt4">${fmt(c.created_at)}</div>
+  </div>`
+                    )
+                    .join("");
+            }
+            function modalAddCJ() {
+                modal(
+                    "Nouvelle Victoire",
+                    `<div class="fg"><label class="fl">Titre</label><input type="text" class="fi" id="cjtitle" placeholder="Ex: Première app livrée"></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="cjdesc" placeholder="Décris cette victoire..."></textarea></div>
+    <div class="fr2"><div class="fg"><label class="fl">Catégorie</label><select class="fse" id="cjcat"><option>Scolaire</option><option>Personnel</option><option>Professionnel</option><option>Sportif</option></select></div>
+    <div class="fg"><label class="fl">Difficulté surmontée</label><input type="text" class="fi" id="cjchall" placeholder="Ce que tu as surmonté"></div></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveCJ()">Sauvegarder</button>`
+                );
+            }
+            async function saveCJ() {
+                const t = $("#cjtitle")?.value.trim();
+                if (!t) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("cookiejar")
+                    .insert({
+                        user_id: CU.id,
+                        title: t,
+                        description: $("#cjdesc").value.trim(),
+                        category: $("#cjcat").value,
+                        challenge: $("#cjchall").value.trim(),
+                        created_at: today(),
+                    });
+                await addPts(3, "cookie");
+                closeM();
+                toast("Victoire ajoutée ! +3 pts", "success");
+                renderPage("cookiejar");
+            }
+            async function delCJ(id) {
+                await sb.from("cookiejar").delete().eq("id", id);
+                renderPage("cookiejar");
+            }
+            async function randomCJ() {
+                const { data: all } = await sb
+                    .from("cookiejar")
+                    .select("*")
+                    .eq("user_id", CU.id);
+                if (!all || !all.length) {
+                    toast("Ajoute d'abord des victoires", "warning");
+                    return;
+                }
+                const c = all[Math.floor(Math.random() * all.length)];
+                modal(
+                    "Rappelle-toi ta force",
+                    `<div class="tc" style="padding:14px 0">
+      <div class="icon icon-go" style="width:48px;height:48px;font-size:20px;margin:0 auto 12px"><i class="fas fa-trophy"></i></div>
+      <h2 style="font-family:var(--fd);font-size:22px;margin-bottom:8px">${esc(
+          c.title
+      )}</h2>
+      <p style="color:var(--tx2);font-size:13px;margin-bottom:8px">${esc(
+          c.description || ""
+      )}</p>
+      ${
+          c.challenge
+              ? `<p style="color:var(--ac);font-weight:700;font-size:12px"><i class="fas fa-mountain"></i> ${esc(
+                    c.challenge
+                )}</p>`
+              : ""
+      }
+      <p class="txs tmuted mt8">${fmt(c.created_at)} — ${c.category}</p>
+    </div>`,
+                    `<button class="btn btn-p btn-fw" onclick="closeM()">Je suis fort. Je continue.</button>`
+                );
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : MIRROR HEBDO
+══════════════════════════════════════════ */
+            async function pgMirror() {
+                const prio = Array.isArray(CS.mirror_prio)
+                    ? CS.mirror_prio
+                    : ["", "", ""];
+                const engage = Array.isArray(CS.mirror_engage)
+                    ? CS.mirror_engage
+                    : ["", "", ""];
+
+                $(
+                    "#main"
+                ).innerHTML = `<div class="mb20"><h1 class="f0" style="font-size:24px">Mirror Hebdo</h1><p class="f1 tmuted tsm" style="margin-top:3px">Regarde-toi en face. Tes engagements de la semaine.</p></div>
+  <div class="card mb16 f1" style="border-color:rgba(255,77,0,.18);background:linear-gradient(135deg,rgba(255,77,0,.05),transparent)">
+    <div class="cardh"><span class="cardtitle"><i class="fas fa-eye" style="color:var(--ac);margin-right:7px"></i>Objectif principal cette semaine</span></div>
+    <input type="text" class="fi" id="mirgoal" value="${esc(
+        CS.mirror_goal || ""
+    )}" placeholder="Qu'est-ce que tu dois absolument accomplir cette semaine ?" style="font-size:15px;font-weight:600">
+  </div>
+  <div class="g2 f2">
+    <div class="card"><div class="cardh"><span class="cardtitle"><i class="fas fa-list-check" style="color:var(--ac2);margin-right:7px"></i>Mes 3 priorités</span></div>
+    ${[0, 1, 2]
+        .map(
+            (i) =>
+                `<div class="flex aic g8 mb8"><span class="tag tag-or">${
+                    i + 1
+                }</span><input type="text" class="fi mirP" data-i="${i}" value="${esc(
+                    prio[i] || ""
+                )}" placeholder="Priorité ${i + 1}"></div>`
+        )
+        .join("")}
+    </div>
+    <div class="card"><div class="cardh"><span class="cardtitle"><i class="fas fa-handshake" style="color:var(--ac3);margin-right:7px"></i>Mes engagements</span></div>
+    ${[0, 1, 2]
+        .map(
+            (i) =>
+                `<div class="flex aic g8 mb8"><span class="tag tag-gr"><i class="fas fa-check"></i></span><input type="text" class="fi mirE" data-i="${i}" value="${esc(
+                    engage[i] || ""
+                )}" placeholder="Engagement ${i + 1}"></div>`
+        )
+        .join("")}
+    </div>
+  </div>
+  <button class="btn btn-p f3" onclick="saveMirrorPage()"><i class="fas fa-save"></i> Sauvegarder</button>`;
+            }
+            async function saveMirrorPage() {
+                const prio = [0, 1, 2].map(
+                    (i) => $('.mirP[data-i="' + i + '"]')?.value || ""
+                );
+                const engage = [0, 1, 2].map(
+                    (i) => $('.mirE[data-i="' + i + '"]')?.value || ""
+                );
+                const goal = $("#mirgoal")?.value.trim() || "";
+                await saveSettings({
+                    mirror_goal: goal,
+                    mirror_prio: prio,
+                    mirror_engage: engage,
+                });
+                toast("Mirror sauvegardé", "success");
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : ANALYSE (obstacles + AAR)
+══════════════════════════════════════════ */
+            async function pgReports() {
+                const { data: all } = await sb
+                    .from("reports")
+                    .select("*")
+                    .eq("user_id", CU.id)
+                    .order("created_at", { ascending: false });
+                const obs = (all || []).filter((r) => r.type !== "aar");
+                const aars = (all || []).filter((r) => r.type === "aar");
+                const vaincu = obs.filter((o) => o.done).length;
+                const pct = obs.length
+                    ? Math.round((vaincu / obs.length) * 100)
+                    : 0;
+
+                let h = `<div class="mb20"><h1 class="f0" style="font-size:24px">Analyse</h1><p class="f1 tmuted tsm" style="margin-top:3px">Identifie tes obstacles, analyse tes actions.</p></div>
+  <div class="tabs f1" data-tg="an">
+    <div class="tab a" data-tab="an-obs" onclick="sTab('an','an-obs')">Obstacles (${obs.length})</div>
+    <div class="tab" data-tab="an-aar" onclick="sTab('an','an-aar')">Rapports AAR (${aars.length})</div>
+  </div>`;
+
+                // Obstacles
+                h += `<div id="tp-an-obs" class="f2">
+  <div class="grid-stats mb16">
+    <div class="card"><div class="bignum">${obs.length}</div><div class="biglabel">Identifiés</div></div>
+    <div class="card"><div class="bignum" style="color:var(--ac3)">${vaincu}</div><div class="biglabel">Vaincus</div></div>
+    <div class="card"><div class="bignum tor">${pct}%</div><div class="biglabel">Taux</div><div class="pbar mt8"><div class="pbarfill pf-or" style="width:${pct}%"></div></div></div>
+  </div>
+  <button class="btn btn-p btn-sm mb16" onclick="modalAddObs()"><i class="fas fa-plus"></i> Identifier un obstacle</button>`;
+                if (!obs.length)
+                    h += `<div class="empty f3"><i class="fas fa-hand-fist"></i><p>Aucun obstacle identifié.</p></div>`;
+                else
+                    obs.forEach((o) => {
+                        const tc =
+                            o.type === "obstacle"
+                                ? "tag-re"
+                                : o.type === "difficulte"
+                                ? "tag-go"
+                                : "tag-bl";
+                        const tl =
+                            o.type === "obstacle"
+                                ? "Obstacle"
+                                : o.type === "difficulte"
+                                ? "Difficulté"
+                                : "Faiblesse";
+                        h += `<div class="card mb10 f3" style="padding:14px">
+      <div class="flex aic g8 mb6"><span class="tag ${tc}">${tl}</span>
+      <div class="fw7 tsm" style="flex:1">${esc(o.title)}</div>
+      <span class="tag ${o.done ? "tag-gr" : "tag-muted"}">${
+                            o.done ? "Vaincu" : "Actif"
+                        }</span></div>
+      ${
+          o.description
+              ? `<div class="tsm tmuted mb4">${esc(o.description)}</div>`
+              : ""
+      }
+      ${
+          o.impact
+              ? `<div class="tsm mb4"><strong>Impact :</strong> ${esc(
+                    o.impact
+                )}</div>`
+              : ""
+      }
+      ${
+          o.solution
+              ? `<div class="tsm mb4"><strong>Solution :</strong> ${esc(
+                    o.solution
+                )}</div>`
+              : ""
+      }
+      <div class="flex g6 mt8">
+        ${
+            !o.done
+                ? `<button class="btn btn-p btn-sm" onclick="vaincreObs('${o.id}')"><i class="fas fa-check"></i> Vaincu</button>`
+                : ""
+        }
+        <button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delReport('${
+            o.id
+        }'))"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+                    });
+                h += `</div>`;
+
+                // AAR
+                h += `<div id="tp-an-aar" style="display:none">
+  <button class="btn btn-p btn-sm mb16 f2" onclick="modalAddAAR()"><i class="fas fa-plus"></i> Nouveau rapport</button>`;
+                if (!aars.length)
+                    h += `<div class="empty f3"><i class="fas fa-file-lines"></i><p>Aucun rapport AAR.</p></div>`;
+                else
+                    aars.forEach((a) => {
+                        h += `<div class="card mb10 f3" style="padding:14px">
+      <div class="flex jcsb aic mb8"><div class="fw7 tsm">${esc(
+          a.title
+      )}</div><span class="txs tmuted">${fmt(a.created_at)}</span></div>
+      <div class="mb6"><span class="tag tag-gr">Bien</span><div class="tsm mt4">${esc(
+          a.worked || "—"
+      )}</div></div>
+      <div class="mb6"><span class="tag tag-re">Échoué</span><div class="tsm mt4">${esc(
+          a.failed || "—"
+      )}</div></div>
+      <div><span class="tag tag-bl">À améliorer</span><div class="tsm mt4">${esc(
+          a.improve || "—"
+      )}</div></div>
+      <div class="flex g6 mt8"><button class="btn btn-d btn-ic btn-sm" onclick="confirmDel('Supprimer ?',()=>delReport('${
+          a.id
+      }'))"><i class="fas fa-trash"></i></button></div>
+    </div>`;
+                    });
+                h += `</div>`;
+
+                $("#main").innerHTML = h;
+            }
+            function modalAddObs() {
+                modal(
+                    "Identifier un obstacle",
+                    `<div class="fg"><label class="fl">Type</label><select class="fse" id="otype"><option value="obstacle">Obstacle</option><option value="difficulte">Difficulté</option><option value="faiblesse">Faiblesse</option></select></div>
+    <div class="fg"><label class="fl">Titre</label><input type="text" class="fi" id="otit" placeholder="Ex: Peur de l'échec"></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fta" id="odesc" placeholder="Décris cet obstacle..."></textarea></div>
+    <div class="fr2"><div class="fg"><label class="fl">Impact</label><input type="text" class="fi" id="oimpact" placeholder="Comment ça t'affecte ?"></div>
+    <div class="fg"><label class="fl">Solution</label><input type="text" class="fi" id="osol" placeholder="Comment le vaincre ?"></div></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveObs()">Ajouter</button>`
+                );
+            }
+            async function saveObs() {
+                const t = $("#otit")?.value.trim();
+                if (!t) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("reports")
+                    .insert({
+                        user_id: CU.id,
+                        type: $("#otype").value,
+                        title: t,
+                        description: $("#odesc").value.trim(),
+                        impact: $("#oimpact").value.trim(),
+                        solution: $("#osol").value.trim(),
+                        done: false,
+                        created_at: today(),
+                    });
+                closeM();
+                toast("Obstacle identifié !", "success");
+                renderPage("reports");
+            }
+            async function vaincreObs(id) {
+                await sb.from("reports").update({ done: true }).eq("id", id);
+                await addPts(5, "other");
+                toast("Vaincu ! +5 pts", "success");
+                renderPage("reports");
+            }
+            async function delReport(id) {
+                await sb.from("reports").delete().eq("id", id);
+                renderPage("reports");
+            }
+            function modalAddAAR() {
+                modal(
+                    "After Action Report",
+                    `<div class="fg"><label class="fl">Objectif évalué</label><input type="text" class="fi" id="aartxt" placeholder="Quel objectif ou action analyses-tu ?"></div>
+    <div class="fg"><label class="fl">Ce qui a bien fonctionné</label><textarea class="fta" id="aarw" placeholder="Points positifs..."></textarea></div>
+    <div class="fg"><label class="fl">Ce qui a échoué</label><textarea class="fta" id="aarf" placeholder="Points négatifs..."></textarea></div>
+    <div class="fg"><label class="fl">Ce que je vais améliorer</label><textarea class="fta" id="aari" placeholder="Plan d'amélioration..."></textarea></div>`,
+                    `<button class="btn btn-s" onclick="closeM()">Annuler</button><button class="btn btn-p" onclick="saveAAR()">Sauvegarder</button>`
+                );
+            }
+            async function saveAAR() {
+                const o = $("#aartxt")?.value.trim();
+                if (!o) {
+                    toast("Requis", "warning");
+                    return;
+                }
+                await sb
+                    .from("reports")
+                    .insert({
+                        user_id: CU.id,
+                        type: "aar",
+                        title: o,
+                        worked: $("#aarw").value.trim(),
+                        failed: $("#aarf").value.trim(),
+                        improve: $("#aari").value.trim(),
+                        created_at: today(),
+                    });
+                await addPts(5, "aar");
+                closeM();
+                toast("Rapport enregistré ! +5 pts", "success");
+                renderPage("reports");
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : STATS & SCORE
+══════════════════════════════════════════ */
+            async function pgStats() {
+                const [todayPts, weekPts, monthPts, st, dsData] =
+                    await Promise.all([
+                        getTodayScore(),
+                        getPeriodScore(7),
+                        getPeriodScore(30),
+                        getStreak(),
+                        sb
+                            .from("daily_scores")
+                            .select(
+                                "score_date,score,pts_obj,pts_defi,pts_aar,pts_cookie,pts_other"
+                            )
+                            .eq("user_id", CU.id)
+                            .order("score_date", { ascending: false })
+                            .limit(365),
+                    ]);
+
+                const l = lvl(CS.total_score || 0);
+                const ds = daysSince(CS.created_at);
+                const { data: objD } = await sb
+                    .from("objectives")
+                    .select("id,done")
+                    .eq("user_id", CU.id);
+                const { data: defiD } = await sb
+                    .from("defis")
+                    .select("id,done")
+                    .eq("user_id", CU.id);
+                const { data: op1D } = await sb
+                    .from("one_percent")
+                    .select("id")
+                    .eq("user_id", CU.id);
+                const od = (objD || []).filter((o) => o.done).length;
+                const cd = (defiD || []).filter((d) => d.done).length;
+
+                let h = `<div class="mb20"><h1 class="f0" style="font-size:24px">Stats & Score</h1><p class="f1 tmuted tsm" style="margin-top:3px">Ta progression complète.</p></div>`;
+
+                // Gauge
+                h += `<div class="card mb16 f1 tc" style="padding:28px;border-color:rgba(255,77,0,.18);background:linear-gradient(135deg,rgba(255,77,0,.05),transparent)">
+    <div class="gauge" style="width:130px;height:130px;margin:0 auto 12px">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle class="gtrack" cx="65" cy="65" r="54"></circle>
+        <circle class="gfill" cx="65" cy="65" r="54" stroke="url(#gg2)"
+          stroke-dasharray="${2 * Math.PI * 54}" stroke-dashoffset="${
+                    2 * Math.PI * 54 * (1 - l.progress)
+                }"></circle>
+        <defs><linearGradient id="gg2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FF4D00"/><stop offset="100%" stop-color="#FFB800"/></linearGradient></defs>
+      </svg>
+      <div class="gtext" style="font-size:28px;color:var(--ac)">${
+          CS.total_score || 0
+      }</div>
+    </div>
+    <div class="lvbadge lv${
+        l.n
+    }" style="font-size:13px;padding:5px 16px"><i class="fas ${
+                    l.icon
+                }"></i> Niveau ${l.n} — ${l.name}</div>
+    ${
+        l.n < 5
+            ? `<div class="tsm tmuted mt8">${
+                  l.next - (CS.total_score || 0)
+              } pts avant le niveau ${l.n + 1}</div>`
+            : `<div class="tsm tor mt8">Niveau maximum !</div>`
+    }
+    <div class="txs tmuted mt6">Jour ${ds} du parcours</div>
+  </div>`;
+
+                h += `<div class="grid-stats f2">
+    <div class="card"><div class="bignum tor">${todayPts}</div><div class="biglabel">Aujourd'hui</div></div>
+    <div class="card"><div class="bignum" style="color:var(--ac2)">${weekPts}</div><div class="biglabel">Cette semaine</div></div>
+    <div class="card"><div class="bignum" style="color:var(--ac3)">${monthPts}</div><div class="biglabel">Ce mois</div></div>
+    <div class="card"><div class="bignum" style="color:var(--inf)">${st}</div><div class="biglabel">Série actuelle</div></div>
+  </div>`;
+
+                h += `<div class="g2 f3">
+    <div class="card"><div class="cardh"><span class="cardtitle">Score quotidien (30j)</span></div><div style="position:relative;height:180px"><canvas id="schart"></canvas></div></div>
+    <div class="card"><div class="cardh"><span class="cardtitle">Répartition</span></div><div style="position:relative;height:180px"><canvas id="dchart"></canvas></div></div>
+  </div>`;
+
+                h += `<div class="card mb16 f4"><div class="cardh"><span class="cardtitle">Heatmap annuelle</span></div><div class="hmap" id="yearhmap" style="gap:1px"></div></div>`;
+
+                h += `<div class="grid-stats f5">
+    <div class="card"><div class="bignum" style="color:var(--ac3)">${od}</div><div class="biglabel">Objectifs atteints</div></div>
+    <div class="card"><div class="bignum tor">${cd}</div><div class="biglabel">Défis terminés</div></div>
+    <div class="card"><div class="bignum" style="color:var(--ac2)">${
+        (dsData.data || []).length
+    }</div><div class="biglabel">Jours actifs</div></div>
+    <div class="card"><div class="bignum" style="color:var(--inf)">${
+        (op1D || []).length
+    }</div><div class="biglabel">1% Better</div></div>
+  </div>`;
+
+                $("#main").innerHTML = h;
+
+                // Charts
+                const scores = dsData.data || [];
+                const scoreMap = {};
+                scores.forEach((d) => (scoreMap[d.score_date] = d));
+
+                const sc = $("#schart");
+                if (sc) {
+                    const lbs = [],
+                        dt = [];
+                    for (let i = 29; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        lbs.push(d.getDate() + "/" + (d.getMonth() + 1));
+                        dt.push(
+                            scoreMap[d.toISOString().slice(0, 10)]?.score || 0
+                        );
+                    }
+                    new Chart(sc, {
+                        type: "bar",
+                        data: {
+                            labels: lbs,
+                            datasets: [
+                                {
+                                    data: dt,
+                                    backgroundColor: "rgba(255,77,0,.45)",
+                                    borderRadius: 3,
+                                },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: {
+                                    grid: { display: false },
+                                    ticks: {
+                                        color: "#58586e",
+                                        font: { size: 8 },
+                                        maxTicksLimit: 8,
+                                    },
+                                },
+                                y: {
+                                    grid: { color: "rgba(255,255,255,.03)" },
+                                    ticks: {
+                                        color: "#58586e",
+                                        font: { size: 8 },
+                                    },
+                                    beginAtZero: true,
+                                },
+                            },
+                        },
+                    });
+                }
+                const dc = $("#dchart");
+                if (dc) {
+                    let oP = 0,
+                        dP = 0,
+                        aP = 0,
+                        ckP = 0,
+                        otP = 0;
+                    scores.forEach((d) => {
+                        oP += (d.pts_obj || 0) * 10;
+                        dP += (d.pts_defi || 0) * 20;
+                        aP += (d.pts_aar || 0) * 5;
+                        ckP += (d.pts_cookie || 0) * 3;
+                        otP += (d.pts_other || 0) * 5;
+                    });
+                    new Chart(dc, {
+                        type: "doughnut",
+                        data: {
+                            labels: [
+                                "Objectifs",
+                                "Défis",
+                                "AAR",
+                                "Cookies",
+                                "Autres",
+                            ],
+                            datasets: [
+                                {
+                                    data: [oP, dP, aP, ckP, otP],
+                                    backgroundColor: [
+                                        "#00E676",
+                                        "#FF4D00",
+                                        "#00B0FF",
+                                        "#FFB800",
+                                        "#7C4DFF",
+                                    ],
+                                    borderWidth: 0,
+                                },
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: "bottom",
+                                    labels: {
+                                        color: "#9898b4",
+                                        padding: 8,
+                                        font: { size: 10 },
+                                    },
+                                },
+                            },
+                            cutout: "60%",
+                        },
+                    });
+                }
+                const hm = $("#yearhmap");
+                if (hm) {
+                    let hmh = "";
+                    for (let i = 364; i >= 0; i--) {
+                        const d = new Date();
+                        d.setDate(d.getDate() - i);
+                        const k = d.toISOString().slice(0, 10);
+                        const s = scoreMap[k]?.score || 0;
+                        const c =
+                            s >= 40
+                                ? "h4"
+                                : s >= 20
+                                ? "h3"
+                                : s >= 8
+                                ? "h2"
+                                : s > 0
+                                ? "h1"
+                                : "";
+                        hmh += `<div class="hcell ${c}" title="${fmtl(
+                            k
+                        )}: ${s}pts" style="width:9px;height:9px"></div>`;
+                    }
+                    hm.innerHTML = hmh;
+                }
+            }
+
+            /* ══════════════════════════════════════════
+   PAGE : PARAMÈTRES
+══════════════════════════════════════════ */
+            async function pgSettings() {
+                $(
+                    "#main"
+                ).innerHTML = `<div class="mb20"><h1 class="f0" style="font-size:24px">Paramètres</h1><p class="f1 tmuted tsm" style="margin-top:3px">Ton profil et tes préférences.</p></div>
+  <div class="card mb16 f1"><div class="cardh"><span class="cardtitle">Profil</span></div>
+    <div class="fr2"><div class="fg"><label class="fl">Prénom</label><input type="text" class="fi" id="pfn" value="${esc(
+        CS.first_name || ""
+    )}"></div>
+    <div class="fg"><label class="fl">Nom</label><input type="text" class="fi" id="pln" value="${esc(
+        CS.last_name || ""
+    )}"></div></div>
+    <div class="fg"><label class="fl">Profession</label><input type="text" class="fi" id="pjob" value="${esc(
+        CS.job || ""
+    )}"></div>
+    <button class="btn btn-p btn-sm" onclick="saveProfile()"><i class="fas fa-save"></i> Sauvegarder</button>
+    <div class="tsm tmuted mt8">Email : ${esc(
+        CU?.email || ""
+    )} · Membre depuis le ${fmt(CS.created_at)}</div>
+  </div>
+  <div class="card mb16 f2"><div class="cardh"><span class="cardtitle">Apparence</span></div>
+    <div class="flex jcsb aic" style="padding:7px 0"><div><div class="fw7 tsm">Mode sombre</div><div class="txs tmuted">Basculer dark/light</div></div><label class="toggle"><input type="checkbox" ${
+        (CS.theme || "dark") === "dark" ? "checked" : ""
+    } onchange="toggleTheme()"><span class="toggletrack"></span></label></div>
+    <div class="flex jcsb aic" style="padding:7px 0"><div><div class="fw7 tsm">Sons</div><div class="txs tmuted">Effets sonores</div></div><label class="toggle"><input type="checkbox" ${
+        CS.sound ? "checked" : ""
+    } onchange="toggleSound(this.checked)"><span class="toggletrack"></span></label></div>
+  </div>
+  <div class="card f3"><div class="cardh"><span class="cardtitle">À propos</span></div>
+    <div class="tsm tmuted"><p class="mb8"><strong>UNCOMMON v5.0</strong></p><p class="mb8">7 modules. Sync multi-appareils via Supabase.</p><p>"Vous ne connaissez pas vos limites tant que vous ne les avez pas dépassées."</p></div>
+  </div>`;
+            }
+            async function saveProfile() {
+                await saveSettings({
+                    first_name: $("#pfn").value.trim(),
+                    last_name: $("#pln").value.trim(),
+                    job: $("#pjob").value.trim(),
+                });
+                toast("Profil sauvegardé", "success");
+                updateUser();
+            }
+            async function toggleTheme() {
+                const t = (CS.theme || "dark") === "dark" ? "light" : "dark";
+                await saveSettings({ theme: t });
+                document.documentElement.setAttribute("data-theme", t);
+            }
+            async function toggleSound(val) {
+                await saveSettings({ sound: val });
+            }
+
+            /* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+            setTimeout(() => {
+                $("#ls").classList.add("h");
+            }, 1400);
+            sb.auth.getSession().then(({ data: { session } }) => {
+                if (!session) {
+                    $("#ls").classList.add("h");
+                }
+            });
+        </script>
+    </body>
+</html>
